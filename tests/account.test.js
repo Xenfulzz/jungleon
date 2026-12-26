@@ -81,8 +81,8 @@ test('one leaderboard place per person: the first finish counts', async () => {
   await s.post('finish', { ...who(1), day: DAY, rounds: answers(1) });
   s.wait(60_000);
   await s.post('finish', { ...who(2), day: DAY, rounds: answers(5) }); // a second go, signed out
-  assert.equal(s.board().players, 2);
-  const first = s.board().top[1].score;
+  assert.equal(s.board().players, 1); // the first hasn't chosen a name yet
+  const first = s.db.prepare('SELECT MIN(score) n FROM attempts').get().n;
   await s.post('account/google', { ...who(2), credential: credential('ann') });
   assert.deepEqual([s.board().players, s.board().top[0].score, s.board().top[0].name], [1, first, 'Fern']);
 });

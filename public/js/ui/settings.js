@@ -80,7 +80,7 @@ export function openSettings(applyCalm) {
     el('section', {}, legalLinks())), { onclose: stop });
 }
 
-export function nameForm(done) {
+export function nameForm(done, button = 'Save') {
   const input = el('input', { id: 'player-name', maxlength: 16, autocomplete: 'nickname', value: store.player().name, placeholder: 'Explorer' });
   const { taken } = store.player();
   const message = el('p.quiet', { role: 'status' }, taken ? `Someone already has the name “${taken}”. Please pick another.` : null);
@@ -95,5 +95,5 @@ export function nameForm(done) {
       message.textContent = 'Name saved.';
       done?.();
     },
-  }, el('label', { for: 'player-name' }, 'Your name on the leaderboard'), el('div.field-row', {}, input, el('button.secondary', { type: 'submit' }, 'Save')), message);
+  }, el('label', { for: 'player-name' }, 'Your name on the leaderboard'), el('div.field-row', {}, input, el('button.secondary', { type: 'submit' }, button)), message);
 }

@@ -4,8 +4,8 @@ import { currentStreak } from '../core/streak.js';
 import { store } from '../store.js';
 import { game as sound } from '../audio/effects.js';
 import { inProgress, ratedGames, resultFor, sendResult, startReplay, startUnlimited, today } from '../session.js';
-import { el, longDate, number, plural } from './dom.js';
-import { burst, isCalm, stat, topBar } from './shell.js';
+import { el, icon, longDate, number, plural } from './dom.js';
+import { burst, isCalm, openDialog, stat, topBar } from './shell.js';
 import { drawLogo } from './logo.js';
 import { nameForm } from './settings.js';
 import { leaderboard } from './leaderboard.js';
@@ -26,15 +26,32 @@ export function results({ go, jungle, args, reveal }) {
   const best = Math.max(...all.map((r) => r.score));
   const isBest = all.length > 1 && result.score > 0 && all.every((r) => r.day === day || r.score < result.score);
   const streak = currentStreak(all.map((r) => r.day), today());
-  const board = leaderboard(day);
+  const board = leaderboard(day, { onload: () => drawJoin() }); // no button if there's no leaderboard to join
+  const heading = el('h2', { tabindex: -1 }, 'Leaderboard');
+  const spot = el('span'); // next to "Your seven rounds"
+  const under = el('div'); // under the leaderboard
+  const toBoard = () => { heading.scrollIntoView({ behavior: isCalm() ? 'auto' : 'smooth', block: 'start' }); heading.focus({ preventScroll: true }); };
+  const joinButton = (text, onclick) => el('button.secondary.join', { type: 'button', onclick }, text, icon('arrow'));
+  const join = () => {
+    const dialog = openDialog('Join the leaderboard', el('div.stack', {}, el('p', {}, `Pick a name and your ${number(result.score)} points go on the board for this challenge. Everyone can see the name, so don’t use your real one.`),
+      nameForm(async () => { dialog.close(); drawJoin(); await board.refresh(); toBoard(); }, 'Join')));
+    dialog.querySelector('input').focus();
+  };
+  function drawJoin() {
+    if (result.online === 'no') return;
+    const named = Boolean(store.player().name);
+    spot.replaceChildren(named ? joinButton('See leaderboard', toBoard) : joinButton('Join leaderboard', join));
+    if (!named) under.replaceChildren(joinButton('Join leaderboard', join));
+    else if (!under.querySelector('form')) under.replaceChildren(nameForm(() => board.refresh()));
+  }
   const page = resultPage(result, {
-    title: `Daily Challenge #${day}`, subtitle: longDate(dayDate(day)), reveal,
+    spot, title: `Daily Challenge #${day}`, subtitle: longDate(dayDate(day)), reveal,
     praise: isBest ? 'points, a new personal best' : 'points',
     actions: el('button.primary', { type: 'button', onclick: () => openShare(result, { title: `Daily Challenge #${day}`, extra: `${plural(streak, 'day')} streak` }, jungle) }, 'Share result'),
     stats: [stat('Personal best', number(best)), stat('Current streak', plural(streak, 'day'))],
     after: [
-      el('section', {}, el('h2', {}, 'Leaderboard'), board,
-        result.online === 'no' ? el('p.quiet', {}, 'This result was played without a connection to the leaderboard, so it’s saved on this device only.') : nameForm(() => board.refresh())),
+      el('section', {}, heading, board,
+        result.online === 'no' ? el('p.quiet', {}, 'This result was played without a connection to the leaderboard, so it’s saved on this device only.') : under),
       el('p.next', {}, day === today() ? `Next challenge in ${untilNext()}. ` : '', 'Still hungry? ', el('a', { href: '#/unlimited' }, 'Play Unlimited'), ' or ', el('a', { href: '#/practice' }, 'practise a category'), '.'),
     ],
   });
@@ -65,7 +82,7 @@ export function summary({ go, play, jungle, args, reveal }) {
   });
 }
 
-function resultPage(result, { title, subtitle, praise, actions, stats = [], after = [], reveal }) {
+function resultPage(result, { spot = null, title, subtitle, praise, actions, stats = [], after = [], reveal }) {
   const animate = reveal && !isCalm();
   const most = Math.max(1, ...result.rounds.map((r) => r.score));
   const best = result.rounds[result.best];
@@ -81,7 +98,7 @@ function resultPage(result, { title, subtitle, praise, actions, stats = [], afte
       el('p.best-worst', {}, result.score
         ? [el('span', {}, 'Best category: ', el('b', {}, best.prompt)), el('span', {}, 'Toughest: ', el('b', {}, worst.prompt))]
         : 'No answers landed this time. The rounds below show what would have counted.'),
-      el('section', {}, el('h2', {}, 'Your seven rounds'), el('p.quiet', {}, 'Open a round to see its answers and GEM again.'), el('ol.round-list', {}, result.rounds.map((r, i) => roundRow(r, i, most)))),
+      el('section', {}, el('div.rounds-head', {}, el('h2', {}, 'Your seven rounds'), spot), el('p.quiet', {}, 'Open a round to see its answers and GEM again.'), el('ol.round-list', {}, result.rounds.map((r, i) => roundRow(r, i, most)))),
       after));
   let stop = () => {};
   return { view, stop: 7, leave: () => stop(), ready: () => { if (reveal) sound.complete(); if (animate) stop = countUp(total, result.rounds.map((r) => r.score)); } };

@@ -33,11 +33,14 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
     attempt: db.prepare("SELECT * FROM attempts WHERE player_id = ? AND mode = 'daily' AND challenge = ?"),
     start: db.prepare("INSERT INTO attempts (player_id, mode, challenge, started_at) VALUES (?, 'daily', ?, ?)"),
     finish: db.prepare('UPDATE attempts SET finished_at = ?, score = ?, correct = ?, submitted = ?, rounds = ? WHERE id = ? AND finished_at IS NULL'),
+    // Only players who chose a name are on the leaderboard. A score made before that shows up once they do.
     top: db.prepare(`SELECT p.id, p.name, a.score, a.correct FROM attempts a JOIN players p ON p.id = a.player_id
-      WHERE a.mode = 'daily' AND a.challenge = ? AND a.finished_at IS NOT NULL ORDER BY a.score DESC, a.finished_at LIMIT 10`),
-    count: db.prepare("SELECT COUNT(*) n FROM attempts WHERE mode = 'daily' AND challenge = ? AND finished_at IS NOT NULL"),
-    better: db.prepare(`SELECT COUNT(*) n FROM attempts WHERE mode = 'daily' AND challenge = ? AND finished_at IS NOT NULL
-      AND (score > ? OR (score = ? AND finished_at < ?))`),
+      WHERE a.mode = 'daily' AND a.challenge = ? AND a.finished_at IS NOT NULL AND p.name_key IS NOT NULL ORDER BY a.score DESC, a.finished_at LIMIT 10`),
+    count: db.prepare(`SELECT COUNT(*) n FROM attempts a JOIN players p ON p.id = a.player_id
+      WHERE a.mode = 'daily' AND a.challenge = ? AND a.finished_at IS NOT NULL AND p.name_key IS NOT NULL`),
+    better: db.prepare(`SELECT COUNT(*) n FROM attempts a JOIN players p ON p.id = a.player_id
+      WHERE a.mode = 'daily' AND a.challenge = ? AND a.finished_at IS NOT NULL AND p.name_key IS NOT NULL
+      AND (a.score > ? OR (a.score = ? AND a.finished_at < ?))`),
     report: db.prepare(`INSERT INTO reports (question_id, answer, answer_key, note, first_at, last_at) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT (question_id, answer_key) DO UPDATE SET count = count + 1, last_at = excluded.last_at`),
   };
@@ -63,13 +66,14 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
 
   function board(day, playerId) {
     const id = dayId(day);
-    const mine = playerId && ID.test(playerId) ? sql.attempt.get(playerId, id) : null;
+    const me = playerId && ID.test(playerId) ? sql.player.get(playerId) : null;
+    const mine = me?.name_key ? sql.attempt.get(playerId, id) : null;
     return {
       day,
       players: sql.count.get(id).n,
       top: sql.top.all(id).map((r, i) => ({ rank: i + 1, name: publicName(r), score: r.score, correct: r.correct, you: r.id === playerId })),
       you: mine?.finished_at
-        ? { rank: sql.better.get(id, mine.score, mine.score, mine.finished_at).n + 1, score: mine.score, name: publicName(sql.player.get(playerId)) }
+        ? { rank: sql.better.get(id, mine.score, mine.score, mine.finished_at).n + 1, score: mine.score, name: publicName(me) }
         : null,
     };
   }

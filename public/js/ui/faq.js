@@ -54,6 +54,7 @@ export function faq() {
     ['board', 'How does the leaderboard work?', [
       p('Finished challenges are sent to the game’s server, which marks your answers again and checks the timing before adding your score. Ties go to whoever finished first.'),
       p('Only Daily Challenges are sent. Your statistics, ranks, GEMs and Unlimited records are saved in this browser, so they don’t follow you to another device' + (canSignIn() ? ' unless you sign in with Google in Settings.' : '.')),
+      p('Choose a name to join it: press “Join leaderboard” on your results. Until then your score is kept, but not shown to anyone.'),
       p('Every name on the leaderboard belongs to one player. Capitals, spaces and accents don’t make it a different name.'),
       p('If the server can’t be reached you can still play. The result is saved on your device, and the game tells you it isn’t on the leaderboard.')]],
   ];

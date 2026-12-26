@@ -28,7 +28,7 @@ test('the server marks the answers itself and ranks real players only', () => {
   const s = setup();
   assert.equal(s.board().players, 0);
   s.post('start', { ...who(1), day: DAY, name: 'Fern' });
-  s.post('start', { ...who(2), day: DAY });
+  s.post('start', { ...who(2), day: DAY, name: 'Moss' });
   s.wait(TOTAL_MS);
   s.post('finish', { ...who(1), day: DAY, rounds: answers(1), score: 999999 });
   const board = s.post('finish', { ...who(2), day: DAY, rounds: answers(3) });
@@ -40,11 +40,22 @@ test('the server marks the answers itself and ranks real players only', () => {
 
 test('one attempt per day, and it can’t be improved afterwards', () => {
   const s = setup();
-  s.post('start', { ...who(1), day: DAY });
+  s.post('start', { ...who(1), day: DAY, name: 'Fern' });
   s.wait(TOTAL_MS);
   const first = s.post('finish', { ...who(1), day: DAY, rounds: answers(1) }).you.score;
   assert.equal(s.post('start', { ...who(1), day: DAY }).finished, true);
   assert.equal(s.post('finish', { ...who(1), day: DAY, rounds: answers(10) }).you.score, first);
+});
+
+test('only players with a name are on the leaderboard, and joining later keeps the score', () => {
+  const s = setup();
+  for (const n of [1, 2]) s.post('start', { ...who(n), day: DAY, ...(n === 2 && { name: 'Moss' }) });
+  s.wait(TOTAL_MS);
+  assert.equal(s.post('finish', { ...who(1), day: DAY, rounds: answers(3) }).you, null);
+  s.post('finish', { ...who(2), day: DAY, rounds: answers(1) });
+  assert.deepEqual([s.board().players, s.board(who(2).playerId).you.rank], [1, 1]);
+  s.post('name', { ...who(1), name: 'Fern' });
+  assert.deepEqual(s.board(who(1).playerId).top.map((r) => [r.rank, r.name, r.you]), [[1, 'Fern', true], [2, 'Moss', false]]);
 });
 
 test('impossible timings and bad requests are turned away', () => {
@@ -83,7 +94,7 @@ test('names are tidied', () => {
 
 test('players can take their time reading answers between rounds', () => {
   const s = setup();
-  s.post('start', { ...who(1), day: DAY });
+  s.post('start', { ...who(1), day: DAY, name: 'Fern' });
   s.wait(TOTAL_MS + 3 * 3_600_000);
   assert.equal(s.post('finish', { ...who(1), day: DAY, rounds: answers(2) }).you.rank, 1);
 });
@@ -111,8 +122,8 @@ test('the leaderboard never shows a rude name', () => {
   fails(() => s.post('name', { ...who(1), name: 'f u c k' }), 400);
   s.wait(TOTAL_MS);
   s.post('finish', { ...who(1), day: DAY, rounds: answers(1) });
-  assert.equal(s.board().top[0].name, defaultName(who(1).playerId));
-  s.db.prepare('UPDATE players SET name = ?').run('bitch'); // saved before the filter existed
+  assert.equal(s.board().players, 0); // refused, so there's no name to show
+  s.db.prepare('UPDATE players SET name = ?, name_key = ?').run('bitch', 'bitch'); // saved before the filter existed
   assert.match(s.board().top[0].name, /^Explorer /);
   assert.match(s.board(who(1).playerId).you.name, /^Explorer /);
   assert.equal(s.post('name', { ...who(1), name: 'Moss' }).name, 'Moss');
