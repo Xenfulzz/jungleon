@@ -24,5 +24,7 @@ export const api = {
   sync: (data) => call('sync', { ...me(), ...data }),
   signOut: () => call('account/signout', me()),
   deleteAccount: () => call('account/delete', me()),
+  parties: () => call('party/list'),
+  party: (path, data) => call('party/' + path, { ...me(), ...data }),
   report: (questionId, answer, note) => call('report', { questionId, answer, note }),
 };

@@ -16,6 +16,10 @@ const defaults = () => ({
   bests: {}, // question id -> best score in that category, in any mode
   bestSkill: 0,
   reports: [],
+  avatar: 'monkey.natural', // party character and colour: see core/avatars.js
+  partyName: '',
+  partyWins: 0,
+  lastPartyWin: '', // so one win can't count twice
 });
 
 let state = read();

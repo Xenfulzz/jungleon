@@ -6,6 +6,7 @@ A daily browser trivia game: seven categories, 25 seconds each, name everything 
 
 - **Daily Challenge**: the same seven categories for everyone, once a day. Counts towards streaks, records, rank and the leaderboard.
 - **Unlimited**: random sets of seven for as long as you like, with separate records. Finished sets count towards rank.
+- **Party**: up to eight people play the same categories together, with a code or from the list of open parties. Needs the server.
 - **Practice**: any single category. Only the best score for that category is kept.
 - **Past challenges**: replay earlier days as practice.
 
@@ -41,7 +42,10 @@ Then open http://localhost:4173. Press Ctrl+C in the window to stop it.
 - `public/js/ui/`: the screens, one file each
 - `public/js/audio/`: jungle ambience, button sounds and gameplay sounds, all made in code
 - `public/js/scene/`: the pixel jungle, drawn in code and kept off the main thread where the browser allows it
+- `public/img/`: still pictures of the jungle, shown while the moving one loads. If you change the scene, replace them too
 - `server/`: the website, leaderboard and missing-answer reports
+- `server/party.js`: parties. They live in memory, so restarting the server ends them, and the game must run as a single server
+- `public/js/core/avatars.js`: party characters and colours, and how each is unlocked
 - `data/game.db`: scores and reports. Back this file up once the game is online.
 
 ## Turning on Google sign-in

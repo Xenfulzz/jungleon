@@ -1,7 +1,7 @@
 import { canSignIn, onAccount, serverFound, sync } from './account.js';
 import { api } from './api.js';
 import { catchUp, inProgress, sendWaiting, setServerTime, startDaily, today } from './session.js';
-import { Scene } from './scene/scene.js';
+import { scene } from './scene/start.js';
 import { walkDeeper } from './audio/ambience.js';
 import './audio/effects.js';
 import { applySettings } from './ui/shell.js';
@@ -11,11 +11,11 @@ import { results, summary } from './ui/results.js';
 import { archive, practice, unlimited } from './ui/modes.js';
 import { stats } from './ui/stats.js';
 import { faq } from './ui/faq.js';
+import { party } from './ui/party.js';
 import { privacy, safety, terms } from './ui/legal.js';
 
-const screens = { '': home, play: game, results, summary, unlimited, practice, archive, history: archive, stats, faq, privacy, terms, safety };
+const screens = { '': home, play: game, results, summary, unlimited, practice, party, archive, history: archive, stats, faq, privacy, terms, safety };
 const app = document.getElementById('app');
-const scene = new Scene(document.getElementById('scene'));
 const jungle = {
   walkTo(stop, options) { scene.walkTo(stop, options); walkDeeper(stop); },
   snapshot: () => scene.snapshot(),
@@ -58,14 +58,13 @@ window.addEventListener('popstate', onNavigate);
 applySettings(scene);
 show();
 
-const day = today();
 api.status().then((res) => {
   if (!res.ok) return;
   serverFound();
   setServerTime(res.now);
   const { view } = document.body.dataset;
-  // These pages mention signing in, which is only offered once the server answers.
-  if ((today() !== day && view === 'home') || (canSignIn() && ['stats', 'faq', 'privacy'].includes(view))) show({ behind: Boolean(document.querySelector('dialog[open]')) });
+  // These pages offer things that need the server: parties and signing in.
+  if (view === 'home' || (canSignIn() && ['stats', 'faq', 'privacy'].includes(view))) show({ behind: Boolean(document.querySelector('dialog[open]')) });
   sendWaiting().then(sync);
 });
 

@@ -16,6 +16,10 @@ export function faq() {
     ['modes', 'What are the other modes?', [
       p('Unlimited gives you random sets of seven, one after another. It keeps its own best set and best run. Practice lets you play one category at a time, and Past challenges lets you replay an earlier day.'),
       p('None of them can change your daily score, streak or place on the leaderboard. Categories from today’s challenge and the week ahead are left out of Unlimited and Practice, so they aren’t spoiled.')]],
+    ['party', 'How do parties work?', [
+      p('Up to eight people play the same seven categories at the same time. Create a party and share its code, or join one from the list, where the fullest parties with room come first. Everyone starts with a random name and can change it in the lobby.'),
+      p('The host starts the game and can remove players. After each category there are 20 seconds to look at the answers, or the host can move on sooner. If the host leaves, someone else takes over.'),
+      p('You unlock more characters by playing, and more colours with daily streaks. They’re only for show. Parties don’t change your streak, records, rank or GEM collection.')]],
     ['ranks', 'How do ranks work?', [
       p('Your rating runs from 0 to 1,000 and shows how well you play Jungleon. It isn’t an IQ score or a measure of intelligence. Each finished Daily Challenge or Unlimited set is marked on:'),
       el('ul', {}, el('li', {}, 'points scored (50%)'), el('li', {}, 'how rare your answers were (20%)'), el('li', {}, 'GEMs found (15%)'), el('li', {}, 'scoring evenly across all seven categories (15%)')),

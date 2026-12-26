@@ -25,10 +25,11 @@ const api = createApi(openDatabase(DATA));
 const PROXY = process.env.TRUST_PROXY === '1';
 const addressOf = (req) => (PROXY && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
 
-// A simple brake on abuse: 60 writes per minute per address.
+// A simple brake on abuse: 60 writes per minute per address. Parties ask for news every second, and a
+// whole party may share one address, so that has its own, higher limit.
 const recent = new Map();
 setInterval(() => recent.clear(), 60_000).unref();
-const tooMany = (ip) => { const n = (recent.get(ip) ?? 0) + 1; recent.set(ip, n); return n > 60; };
+const tooMany = (who, most) => { const n = (recent.get(who) ?? 0) + 1; recent.set(who, n); return n > most; };
 
 async function readBody(req, limit) {
   let text = '';
@@ -44,7 +45,8 @@ async function handleApi(req, res, url) {
   try {
     const action = api[`${req.method} ${url.pathname}`];
     if (!action) throw new ApiError(404, 'Not found');
-    if (req.method === 'POST' && tooMany(addressOf(req))) throw new ApiError(429, 'Slow down a little');
+    const polling = url.pathname === '/api/party/poll';
+    if (req.method === 'POST' && tooMany(addressOf(req) + (polling ? ' party' : ''), polling ? 1500 : 60)) throw new ApiError(429, 'Slow down a little');
     const limit = url.pathname === '/api/sync' ? 4_000_000 : 80_000; // saved progress can be large
     send(200, await action({ query: url.searchParams, body: req.method === 'POST' ? await readBody(req, limit) : null }));
   } catch (error) {

@@ -159,3 +159,11 @@ test('playing a lot doesn’t raise a rank, and early ratings are held back', ()
   assert.equal(rankFor(0).name, 'Explorer');
   assert.equal(rankFor(1000).next, null);
 });
+
+test('every file the page asks for up front exists', async () => {
+  const { existsSync, readFileSync } = await import('node:fs');
+  const page = readFileSync('public/index.html', 'utf8');
+  const files = [...page.matchAll(/(?:href|src|srcset)="([^"#]+)"/g)].map((m) => m[1]);
+  assert.ok(files.length > 15);
+  for (const file of files) assert.ok(existsSync('public/' + file), file);
+});

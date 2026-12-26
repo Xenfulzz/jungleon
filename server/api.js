@@ -10,6 +10,7 @@ import { toKey } from '../public/js/core/normalize.js';
 import { BANK, KNOWN_WORDS, byId } from '../public/js/data/index.js';
 import { cleanName, defaultName, isRude, nameKeeper, nameKey } from './names.js';
 import { accountRoutes } from './accounts.js';
+import { partyRoutes } from './party.js';
 import { googleVerifier } from './google.js';
 
 const EARLY = 3_000; // allowance for clock and network differences
@@ -57,6 +58,9 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
     return sql.player.get(playerId);
   }
 
+  /** Whether this browser really is the player it says it is. Never creates one. */
+  const ownsPlayer = (body) => { try { signIn(body, false); return true; } catch { return false; } };
+
   function board(day, playerId) {
     const id = dayId(day);
     const mine = playerId && ID.test(playerId) ? sql.attempt.get(playerId, id) : null;
@@ -72,6 +76,7 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
 
   return {
     ...accountRoutes({ db, need, signIn, hashOf, findPlayer: (id) => sql.player.get(id), verifyGoogle, now }),
+    ...partyRoutes({ need, ID, hashOf, isFree, ownsPlayer, now }),
 
     'GET /api/status': () => ({ ok: true, day: dayNumber(now()), now: now() }),
 

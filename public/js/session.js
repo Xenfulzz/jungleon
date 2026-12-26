@@ -188,7 +188,7 @@ export class Session {
   close() { store.update((s) => { delete s.sessions[this.mode]; }); }
 }
 
-function roundRecord(q, r) {
+export function roundRecord(q, r) {
   const missed = [...new Map(r.log.filter((text) => !scoreRound(q, [text], KNOWN_WORDS).found.length).map((t) => [t.toLowerCase(), t])).values()];
   return {
     id: q.id, prompt: q.prompt, score: r.score, submitted: r.submitted, missed,

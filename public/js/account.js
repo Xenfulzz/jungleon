@@ -11,6 +11,7 @@ let again = false;
 
 let connected = false;
 export const serverFound = () => { connected = true; };
+export const isConnected = () => connected;
 /** Signing in needs a client ID and the game's server, so it's never offered where it can't work. */
 export const canSignIn = () => Boolean(GOOGLE_CLIENT_ID) && (connected || signedIn());
 export const signedIn = () => Boolean(store.get().account);

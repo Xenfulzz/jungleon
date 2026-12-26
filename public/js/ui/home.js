@@ -9,6 +9,7 @@ import { el, icon, longDate, number, plural } from './dom.js';
 import { howToSteps, openHowToPlay, stat, topBar, trail } from './shell.js';
 import { emblem, rankCard } from './ranks.js';
 import { leaderboard } from './leaderboard.js';
+import { isConnected } from '../account.js';
 import { legalLinks } from './legal.js';
 
 export function untilNext() {
@@ -48,11 +49,12 @@ export function home({ go, play }) {
       topBar({ home: false }),
       el('div.title', {}, el('h1', {}, drawLogo()),
         el('div.plaque', {}, el('p.tagline.pixel', {}, GAME.tagline), el('p', {}, '7 categories, 25 seconds each. Rarer answers score more.'))),
-      el('main.menu', { id: 'main', tabindex: -1 },
+      el(`main.menu${result ? '.finished' : ''}`, { id: 'main', tabindex: -1 },
         el('div.menu-head', {}, el('p', {}, el('b', {}, `Daily Challenge #${shown}`), el('span', {}, longDate(dayDate(shown)))), trail(finished)),
-        el('button.primary.big', { type: 'button', 'data-sound': result ? 'click' : 'start', onclick: start }, result ? null : icon('play'), result ? 'See your results' : running ? 'Continue' : 'Play'),
+        el(`button.primary${result ? '' : '.big'}`, { type: 'button', 'data-sound': result ? 'click' : 'start', onclick: start }, result ? null : icon('play'), result ? 'See results' : running ? 'Continue' : 'Play'),
         el('p.countdown', {}, 'Next Daily Challenge in ', next),
         el('nav.modes', { 'aria-label': 'Game modes' },
+          isConnected() ? mode('#/party', 'Party', 'Play with others') : null,
           mode('#/unlimited', 'Unlimited', 'New sets, no waiting'),
           mode('#/practice', 'Practice', 'Pick any category'),
           mode('#/archive', 'Past challenges', 'Replay earlier days')),

@@ -33,6 +33,7 @@ export class Scene {
         const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
         const canvas = this.canvas.transferControlToOffscreen();
         worker.postMessage({ type: 'start', canvas }, [canvas]);
+        worker.addEventListener('message', ({ data }) => { if (data.drawn) this.reveal(); });
         this.worker = worker;
         this.send = (type, options) => worker.postMessage({ type, ...options });
         return;
@@ -40,11 +41,14 @@ export class Scene {
     }
     const jungle = new Jungle(this.canvas);
     this.send = (type, o) => {
-      if (type === 'resize') jungle.resize(o.width, o.height);
+      if (type === 'resize') { jungle.resize(o.width, o.height); this.reveal(); }
       else if (type === 'walkTo') jungle.walkTo(o.stop, o);
       else jungle.set(o);
     };
   }
+
+  /** The first picture is ready: fade it in over the still one. */
+  reveal() { this.canvas.classList.add('ready'); }
 
   update() { this.send('set', { awake: this.inView && !document.hidden, still: this.calm || this.reduced.matches }); }
   setCalm(calm) { this.calm = calm; this.update(); }
@@ -56,7 +60,8 @@ export class Scene {
   snapshot() {
     if (!this.worker) return Promise.resolve(this.canvas);
     return new Promise((done) => {
-      this.worker.addEventListener('message', ({ data }) => done(data.image), { once: true });
+      const take = ({ data }) => { if (data.image) { this.worker.removeEventListener('message', take); done(data.image); } };
+      this.worker.addEventListener('message', take);
       this.send('snapshot');
     });
   }
