@@ -8,5 +8,6 @@ if (!/^[\w-]+$/.test(version ?? '') || !out) throw new Error('Usage: node tools/
 rmSync(out, { recursive: true, force: true });
 for (const name of readdirSync('public')) if (name !== 'index.html') cpSync(`public/${name}`, `${out}/v/${version}/${name}`, { recursive: true });
 cpSync('public/icon.svg', `${out}/icon.svg`);
+cpSync('public/img/share.png', `${out}/img/share.png`); // link cards need an address that never changes
 const page = readFileSync('public/index.html', 'utf8').replace(/((?:href|src|srcset)=")(?!#|\/|[a-z]+:)/g, `$1v/${version}/`);
 writeFileSync(`${out}/index.html`, page);
