@@ -50,6 +50,7 @@ export function startDaily() {
   open('daily', questionsOn(day).map((q) => q.id), { day, online: false });
   api.start(day).then((res) => {
     if (res.startedAt) store.update((s) => { if (s.sessions.daily?.day === day) s.sessions.daily.online = true; });
+    if (res.nameTaken) store.update((s) => { s.player.taken = s.player.name; s.player.name = ''; }); // the name box asks for another
   });
 }
 

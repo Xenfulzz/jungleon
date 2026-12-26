@@ -93,6 +93,8 @@ small { font-size: .875rem; }
 .mode:hover { background: #2d6153; }
 .mode b { font-size: 1.5rem; line-height: 1.1; }
 .mode span { color: var(--mint); font-size: .9375rem; }
+.countdown { text-align: center; color: var(--mint); }
+.countdown b { color: var(--cream); }
 .menu-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; text-align: center; }
 .menu-stats dt, .stats dt { color: var(--mint); font-size: .9375rem; }
 .menu-stats dd { font-size: 1.125rem; font-weight: 700; }
@@ -316,6 +318,7 @@ input::placeholder { color: #4d665d; font-weight: 500; opacity: 1; }
 
 /* Account and legal links */
 .google-button { min-height: 44px; color-scheme: light; }
+.home-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; }
 .legal-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
 .legal-links a { display: inline-flex; align-items: center; min-height: 40px; }
 

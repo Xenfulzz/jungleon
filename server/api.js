@@ -8,7 +8,7 @@ import { scoreRound, summarise } from '../public/js/core/scoring.js';
 import { checkAnswer } from '../public/js/core/validate.js';
 import { toKey } from '../public/js/core/normalize.js';
 import { BANK, KNOWN_WORDS, byId } from '../public/js/data/index.js';
-import { cleanName, defaultName, isRude } from './names.js';
+import { cleanName, defaultName, isRude, nameKeeper, nameKey } from './names.js';
 import { accountRoutes } from './accounts.js';
 import { googleVerifier } from './google.js';
 
@@ -29,7 +29,6 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
     player: db.prepare('SELECT * FROM players WHERE id = ?'),
     device: db.prepare('SELECT 1 FROM devices WHERE secret_hash = ? AND player_id = ?'),
     addPlayer: db.prepare('INSERT INTO players (id, secret_hash, name, created_at) VALUES (?, ?, ?, ?)'),
-    rename: db.prepare('UPDATE players SET name = ? WHERE id = ?'),
     attempt: db.prepare("SELECT * FROM attempts WHERE player_id = ? AND mode = 'daily' AND challenge = ?"),
     start: db.prepare("INSERT INTO attempts (player_id, mode, challenge, started_at) VALUES (?, 'daily', ?, ?)"),
     finish: db.prepare('UPDATE attempts SET finished_at = ?, score = ?, correct = ?, submitted = ?, rounds = ? WHERE id = ? AND finished_at IS NULL'),
@@ -41,6 +40,9 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
     report: db.prepare(`INSERT INTO reports (question_id, answer, answer_key, note, first_at, last_at) VALUES (?, ?, ?, ?, ?, ?)
       ON CONFLICT (question_id, answer_key) DO UPDATE SET count = count + 1, last_at = excluded.last_at`),
   };
+
+  const { isFree, setName } = nameKeeper(db);
+  const longEnough = (name) => nameKey(name).length >= 2;
 
   /** Finds the player, or creates them the first time. The secret proves it's the same browser. */
   function signIn({ playerId, secret }, create) {
@@ -86,9 +88,10 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
       const player = signIn(body, true);
       const existing = sql.attempt.get(player.id, dayId(today));
       const name = cleanName(body.name);
-      if (name.length >= 2 && !isRude(body.name) && !isRude(name)) sql.rename.run(name, player.id);
+      // A name picked while offline might have been taken since. The browser is told, so it can ask for another.
+      const nameTaken = longEnough(name) && !isRude(body.name) && !isRude(name) && !setName(player.id, name);
       if (!existing) sql.start.run(player.id, dayId(today), now());
-      return { startedAt: existing?.started_at ?? now(), finished: Boolean(existing?.finished_at) };
+      return { startedAt: existing?.started_at ?? now(), finished: Boolean(existing?.finished_at), ...(nameTaken && { nameTaken }) };
     },
 
     'POST /api/finish': ({ body }) => {
@@ -114,10 +117,11 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
 
     'POST /api/name': ({ body }) => {
       const name = cleanName(body.name);
-      need(name.length >= 2, 400, 'Names need at least 2 letters or numbers');
+      need(longEnough(name), 400, 'Names need at least 2 letters or numbers');
       need(!isRude(body.name) && !isRude(name), 400, 'That name isn’t allowed on the leaderboard. Please pick another.');
-      const player = signIn(body, false);
-      sql.rename.run(name, player.id);
+      // Before signing in, so someone who hasn't played yet hears about it too.
+      need(isFree(String(body.playerId), name), 409, 'Someone already has that name. Please pick another.');
+      setName(signIn(body, false).id, name);
       return { name };
     },
 

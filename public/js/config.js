@@ -30,6 +30,7 @@ export const GOOGLE_CLIENT_ID = '1054037924694-illtdspt6me8lc8me1j94ucbnucq27rn.
 export const OWNER = {
   name: '', // you, or your company
   email: 'xenfulzbusiness@gmail.com', // a public address players can write to
+  site: 'https://xenfulz.dev/', // where the "Check out more" button goes
 };
 
 // Ranks and the skill rating (0 to 1000) that earns them. See core/rating.js.

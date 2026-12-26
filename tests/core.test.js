@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { RULES } from '../public/js/config.js';
+import { makeQuestion } from '../public/js/data/parse.js';
 import { BANK, RAW_BANK, KNOWN_WORDS, SUBJECTS, byId } from '../public/js/data/index.js';
 import { RARITY } from '../public/js/data/rarity.js';
 import { GEMS } from '../public/js/data/gems.js';
@@ -83,6 +84,16 @@ test('matching is forgiving but not careless', () => {
   assert.equal(check('his-uk-pms', 'andy burnham'), 'andy burnham');
   assert.equal(check('gen-currencies', ''), 'empty');
   assert.equal(check('gen-currencies', 'banana'), 'invalid');
+});
+
+test('clear typos are fixed, unclear ones are not', () => {
+  const q = makeQuestion({ id: 't', subject: 'objects', level: 'E', prompt: 'Test', answers: ['guitar', 'piano', 'horse', 'elephant', 'broccoli', 'snow', 'cellar', 'hoover', 'crate', 'crater', 'australia']
+    .map((name) => ({ name, aliases: [], tier: 0 })) });
+  const typed = (text) => { const r = checkAnswer(q, text, [], new Set(['austria'])); return r.index === undefined ? r.status : q.answers[r.index].name; };
+  for (const [text, meant] of Object.entries({ guatir: 'guitar', gitar: 'guitar', paino: 'piano', hores: 'horse', elefant: 'elephant', brocolli: 'broccoli', austrailia: 'australia' })) assert.equal(typed(text), meant, text);
+  for (const text of ['sltow', 'snwo', 'slow', 'uitar', 'guard', 'caller', 'hover', 'austria', 'gtr', 'house']) assert.equal(typed(text), 'invalid', text);
+  assert.equal(checkAnswer(q, 'guatir', [], new Set()).fixed, true);
+  assert.equal(checkAnswer(q, 'Guitars', [], new Set()).fixed, undefined);
 });
 
 test('an alias can’t score twice', () => {

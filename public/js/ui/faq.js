@@ -37,7 +37,8 @@ export function faq() {
       p('After each round you’ll see the GEM and why it was picked. The ones you find in Daily Challenges and Unlimited are kept in your GEM collection, on the Stats page.')]],
     ['spelling', 'How forgiving is the spelling?', [
       p('Capital letters, accents, punctuation, “the” and plurals don’t matter. British and American spellings both count, and so do common short forms, such as UK for United Kingdom.'),
-      p('Small typos are fixed too: one slip in a word of six letters or more, two in a word of eleven or more. A typo is never fixed if you’ve typed a real answer to something else. “Austria” won’t turn into “Australia”.'),
+      p('Small typos are fixed too, as long as it’s clear what you meant. “Guatir” and “gitar” both count as guitar, and longer words get a little more leeway. The first letter has to be right, and answers of four letters or fewer need the right spelling.'),
+      p('If your typo is just as close to two answers, the game won’t guess. It won’t change a real answer to something else either, so “Austria” never turns into “Australia”.'),
       p('Categories about spelling itself, such as rhymes, need the exact word.')]],
     ['twice', 'Can two names for the same thing both score?', [
       p('No. Holland and the Netherlands are one answer, so the second is marked as already submitted. It doesn’t cost points.')]],
@@ -49,6 +50,7 @@ export function faq() {
     ['board', 'How does the leaderboard work?', [
       p('Finished challenges are sent to the game’s server, which marks your answers again and checks the timing before adding your score. Ties go to whoever finished first.'),
       p('Only Daily Challenges are sent. Your statistics, ranks, GEMs and Unlimited records are saved in this browser, so they don’t follow you to another device' + (canSignIn() ? ' unless you sign in with Google in Settings.' : '.')),
+      p('Every name on the leaderboard belongs to one player. Capitals, spaces and accents don’t make it a different name.'),
       p('If the server can’t be reached you can still play. The result is saved on your device, and the game tells you it isn’t on the leaderboard.')]],
   ];
   return { stop: 0, view: el('div.page', {}, topBar(),

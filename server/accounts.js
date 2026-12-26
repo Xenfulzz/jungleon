@@ -2,7 +2,7 @@
 // The only personal detail kept is the ID number Google gives us: no email, name or photo.
 import { randomUUID } from 'node:crypto';
 import { checkProgress, emptyProgress, mergeProgress } from '../public/js/core/progress.js';
-import { defaultName } from './names.js';
+import { defaultName, nameKeeper } from './names.js';
 
 export function accountRoutes({ db, need, signIn, hashOf, findPlayer, verifyGoogle, now }) {
   const sql = {
@@ -12,7 +12,6 @@ export function accountRoutes({ db, need, signIn, hashOf, findPlayer, verifyGoog
     addDevice: db.prepare('INSERT INTO devices (secret_hash, player_id, created_at) VALUES (?, ?, ?) ON CONFLICT (secret_hash) DO UPDATE SET player_id = excluded.player_id'),
     dropDevice: db.prepare('DELETE FROM devices WHERE secret_hash = ? AND player_id = ?'),
     dropSecret: db.prepare("UPDATE players SET secret_hash = '' WHERE id = ? AND secret_hash = ?"),
-    rename: db.prepare('UPDATE players SET name = ? WHERE id = ?'),
     attempts: db.prepare('SELECT * FROM attempts WHERE player_id = ?'),
     moveAttempt: db.prepare('UPDATE attempts SET player_id = ? WHERE id = ?'),
     dropAttempt: db.prepare('DELETE FROM attempts WHERE id = ?'),
@@ -20,6 +19,7 @@ export function accountRoutes({ db, need, signIn, hashOf, findPlayer, verifyGoog
     saveProgress: db.prepare(`INSERT INTO progress (player_id, data, revision, updated_at) VALUES (?, ?, ?, ?)
       ON CONFLICT (player_id) DO UPDATE SET data = excluded.data, revision = excluded.revision, updated_at = excluded.updated_at`),
   };
+  const { setName } = nameKeeper(db);
   /** All of it happens, or none of it. */
   function together(work) {
     db.exec('BEGIN IMMEDIATE');
@@ -40,8 +40,8 @@ export function accountRoutes({ db, need, signIn, hashOf, findPlayer, verifyGoog
       if (other) sql.dropAttempt.run(other.id);
       sql.moveAttempt.run(target.id, mine.id);
     }
-    if (!chosenName(target) && chosenName(guest)) sql.rename.run(guest.name, target.id);
-    remove(guest.id);
+    remove(guest.id); // first, so its name is free to move
+    if (!chosenName(target) && chosenName(guest)) setName(target.id, guest.name);
   }
 
   function signedIn(body) {

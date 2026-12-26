@@ -63,16 +63,17 @@ export function game({ go, play, jungle, args }) {
     input.focus();
     if (result.status === 'accepted') {
       const { answer, points } = result;
+      const spelling = result.fixed ? ' (spelling fixed)' : '';
       const chip = chipFor(answer);
       found.prepend(chip);
       paintScore();
       floatPoints(points, answer.gem);
       if (answer.gem) {
-        say(`GEM found! ${answer.name}, +${points}`, 'gem');
+        say(`GEM found! ${answer.name}${spelling}, +${points}`, 'gem');
         burst(chip, { count: 20, reach: 130 });
         sound.gem();
       } else {
-        say(`${answer.name}: ${RULES.levels[answer.level].name.toLowerCase()}, +${points}`, 'good');
+        say(`${answer.name}${spelling}: ${RULES.levels[answer.level].name.toLowerCase()}, +${points}`, 'good');
         if (answer.level === 3) burst(chip, { count: 8, reach: 55, colors: ['#f0a98a', '#f6f0d8'] });
         sound.accepted(answer.level);
       }

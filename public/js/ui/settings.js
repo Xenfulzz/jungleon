@@ -82,7 +82,8 @@ export function openSettings(applyCalm) {
 
 export function nameForm(done) {
   const input = el('input', { id: 'player-name', maxlength: 16, autocomplete: 'nickname', value: store.player().name, placeholder: 'Explorer' });
-  const message = el('p.quiet', { role: 'status' });
+  const { taken } = store.player();
+  const message = el('p.quiet', { role: 'status' }, taken ? `Someone already has the name “${taken}”. Please pick another.` : null);
   return el('form.name-form', {
     onsubmit: async (e) => {
       e.preventDefault();
@@ -90,7 +91,7 @@ export function nameForm(done) {
       if (name.length < 2) { message.textContent = 'Use at least 2 letters or numbers.'; return; }
       const res = await api.rename(name);
       if (res.error && res.status !== 404) { message.textContent = res.error; return; }
-      store.update((s) => { s.player.name = res.name ?? name; });
+      store.update((s) => { s.player.name = res.name ?? name; delete s.player.taken; });
       message.textContent = 'Name saved.';
       done?.();
     },

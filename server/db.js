@@ -4,6 +4,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { defaultName, nameKeeper } from './names.js';
 
 export function openDatabase(file) {
   if (file !== ':memory:') mkdirSync(dirname(file), { recursive: true });
@@ -40,5 +41,20 @@ export function openDatabase(file) {
       player_id TEXT PRIMARY KEY REFERENCES players(id), data TEXT NOT NULL, revision INTEGER NOT NULL, updated_at INTEGER NOT NULL
     );
   `);
+  uniqueNames(db);
   return db;
+}
+
+/** Adds name_key, which stops two players having the same name. In older databases, whoever came first keeps it. */
+function uniqueNames(db) {
+  if (db.prepare('PRAGMA table_info(players)').all().some((c) => c.name === 'name_key')) return;
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    db.exec('ALTER TABLE players ADD COLUMN name_key TEXT; CREATE UNIQUE INDEX players_name ON players (name_key);');
+    const { setName } = nameKeeper(db);
+    for (const { id, name } of db.prepare('SELECT id, name FROM players ORDER BY created_at, rowid').all()) {
+      if (!setName(id, name)) setName(id, defaultName(id));
+    }
+    db.exec('COMMIT');
+  } catch (error) { db.exec('ROLLBACK'); throw error; }
 }

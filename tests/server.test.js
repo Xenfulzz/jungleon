@@ -1,4 +1,8 @@
 import test from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { openDatabase } from '../server/db.js';
 import { createApi } from '../server/api.js';
@@ -113,4 +117,30 @@ test('the leaderboard never shows a rude name', () => {
   assert.match(s.board(who(1).playerId).you.name, /^Explorer /);
   assert.equal(s.post('name', { ...who(1), name: 'Moss' }).name, 'Moss');
   assert.equal(s.board().top[0].name, 'Moss');
+});
+
+test('two players can’t have the same name', () => {
+  const s = setup();
+  for (const n of [1, 2, 3]) s.post('start', { ...who(n), day: DAY });
+  s.post('name', { ...who(1), name: 'Fern' });
+  for (const name of ['Fern', 'FERN', 'F.e r-n', 'Férn', 'Fеrn']) fails(() => s.post('name', { ...who(2), name }), 409); // the last has a Cyrillic letter
+  fails(() => s.post('name', { ...who(9), name: 'fern' }), 409); // hasn't played yet
+  fails(() => s.post('name', { ...who(2), name: defaultName(who(3).playerId) }), 409);
+  assert.equal(s.post('name', { ...who(1), name: 'FERN' }).name, 'FERN'); // your own name is still yours
+  assert.equal(s.post('start', { ...who(4), day: DAY, name: 'fern' }).nameTaken, true); // picked while offline
+  s.post('name', { ...who(1), name: 'Moss' });
+  assert.equal(s.post('name', { ...who(2), name: 'Fern' }).name, 'Fern'); // free again
+});
+
+test('older saved games keep their players when names become unique', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'jungleon-'));
+  const file = join(folder, 'game.db');
+  const old = new DatabaseSync(file);
+  old.exec("CREATE TABLE players (id TEXT PRIMARY KEY, secret_hash TEXT NOT NULL, name TEXT NOT NULL, created_at INTEGER NOT NULL); INSERT INTO players VALUES ('b', '', 'fern', 2), ('a', '', 'Fern', 1), ('c', '', 'Moss', 3)");
+  old.close();
+  openDatabase(file).close();
+  const db = openDatabase(file); // opening it again is harmless
+  assert.deepEqual(db.prepare('SELECT name FROM players ORDER BY id').all().map((p) => p.name), ['Fern', defaultName('b'), 'Moss']);
+  db.close();
+  rmSync(folder, { recursive: true });
 });

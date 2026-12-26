@@ -1,4 +1,4 @@
-import { GAME } from '../config.js';
+import { GAME, OWNER } from '../config.js';
 import { dayDate, msToNextDay } from '../core/daily.js';
 import { rankFor } from '../core/rating.js';
 import { currentStreak } from '../core/streak.js';
@@ -14,6 +14,12 @@ import { legalLinks } from './legal.js';
 export function untilNext() {
   const minutes = Math.ceil(msToNextDay(serverNow()) / 60_000);
   return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min` : `${minutes} min`;
+}
+
+/** The same wait to the second, for the ticking countdown: "05:09:42". */
+function countdown() {
+  const seconds = Math.ceil(msToNextDay(serverNow()) / 1000);
+  return [seconds / 3600, (seconds / 60) % 60, seconds % 60].map((n) => String(Math.floor(n)).padStart(2, '0')).join(':');
 }
 
 export function home({ go, play }) {
@@ -33,8 +39,8 @@ export function home({ go, play }) {
   const rank = rankFor(rating);
   const finished = running ? running.rounds.filter((r) => r.done).length : result ? 7 : 0;
 
-  const next = el('b', {}, untilNext());
-  const timer = setInterval(() => { next.textContent = untilNext(); if (today() !== day) go(''); }, 20_000);
+  const next = el('b.num', { role: 'timer' }, countdown());
+  const timer = setInterval(() => { next.textContent = countdown(); if (today() !== day) go(''); }, 1000);
   const mode = (href, name, text) => el('a.mode', { href }, el('b.pixel', {}, name), el('span', {}, text));
 
   const view = el('div.home', {},
@@ -45,6 +51,7 @@ export function home({ go, play }) {
       el('main.menu', { id: 'main', tabindex: -1 },
         el('div.menu-head', {}, el('p', {}, el('b', {}, `Daily Challenge #${shown}`), el('span', {}, longDate(dayDate(shown)))), trail(finished)),
         el('button.primary.big', { type: 'button', 'data-sound': result ? 'click' : 'start', onclick: start }, result ? null : icon('play'), result ? 'See your results' : running ? 'Continue' : 'Play'),
+        el('p.countdown', {}, 'Next Daily Challenge in ', next),
         el('nav.modes', { 'aria-label': 'Game modes' },
           mode('#/unlimited', 'Unlimited', 'New sets, no waiting'),
           mode('#/practice', 'Practice', 'Pick any category'),
@@ -56,10 +63,11 @@ export function home({ go, play }) {
     el('div.below', {},
       el('div.columns', {},
         el('section', {}, el('h2', {}, 'Today’s leaderboard'),
-          leaderboard(day, { limit: 5, empty: 'Nobody has finished today’s challenge yet. You could be first.' }),
-          el('p.quiet', {}, 'Next challenge in ', next, '.')),
+          leaderboard(day, { limit: 5, empty: 'Nobody has finished today’s challenge yet. You could be first.' })),
         el('section', {}, el('h2', {}, 'Your rank'), rankCard(rating, ratedGames().length), el('p', {}, el('a', { href: '#/stats' }, 'See all your statistics and GEMs')))),
       el('section.how', {}, el('h2', {}, 'How to play'), el('div.how-grid', {}, howToSteps()), el('p', {}, el('a', { href: '#/faq' }, 'How answers, rarity, GEMs and ranks work'))),
-      legalLinks()));
+      el('footer.home-foot', {},
+        el('a.secondary', { href: OWNER.site, target: '_blank', rel: 'noopener' }, 'Check out more', el('span.sr', {}, ' from Xenfulz (opens in a new tab)')),
+        legalLinks())));
   return { view, stop: 0, leave: () => clearInterval(timer) };
 }

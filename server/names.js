@@ -65,6 +65,9 @@ export function isRude(name) {
 export const cleanName = (name) => String(name ?? '').normalize('NFC')
   .replace(/[^\p{L}\p{N} _.'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16);
 
+/** Names that would look the same on the leaderboard share a key: "Fern", "FERN", "F.e r-n", "Férn". */
+export const nameKey = (name) => plain(name.normalize('NFKD').replace(/\p{M}/gu, '')).replace(/[^\p{L}\p{N}]/gu, '');
+
 /** The name for players who haven't chosen one, such as "Explorer 7C2E". */
 export function defaultName(playerId) {
   const code = createHash('sha256').update(playerId).digest('hex').toUpperCase();
@@ -73,4 +76,22 @@ export function defaultName(playerId) {
     if (!isRude(name)) return name; // a random code can spell something by accident
   }
   return 'Explorer';
+}
+
+/** Checks and saves names, so that no two players ever have the same one. */
+export function nameKeeper(db) {
+  const owner = db.prepare('SELECT id FROM players WHERE name_key = ?');
+  const save = db.prepare('UPDATE players SET name = ?, name_key = ? WHERE id = ?');
+  const isOwn = (playerId, name) => nameKey(name) === nameKey(defaultName(playerId));
+  const isFree = (playerId, name) => isOwn(playerId, name)
+    || (!/^explorer[0-9a-f]{4}$/.test(nameKey(name)) // looks like the name given to someone else
+      && (owner.get(nameKey(name))?.id ?? playerId) === playerId);
+  /** Returns false, and changes nothing, if someone else has the name. */
+  const setName = (playerId, name) => {
+    if (!isFree(playerId, name)) return false;
+    if (isOwn(playerId, name)) save.run(defaultName(playerId), null, playerId);
+    else save.run(name, nameKey(name), playerId);
+    return true;
+  };
+  return { isFree, setName };
 }
