@@ -1,4 +1,4 @@
-# Puts the public folder on GitHub Pages after every upload to main.
+# Puts the game (the public folder) on GitHub Pages after every upload to main.
 # First turn it on: repository Settings > Pages > Source > GitHub Actions.
 # Pages can't run the server, so the leaderboard, reports and Google sign-in stay off there.
 name: Publish to GitHub Pages
@@ -20,9 +20,10 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - run: node tools/publish.js "$GITHUB_SHA" site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: site
       - id: deploy
         uses: actions/deploy-pages@v4
