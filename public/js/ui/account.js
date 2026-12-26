@@ -1,5 +1,5 @@
 import { GOOGLE_CLIENT_ID } from '../config.js';
-import { deleteAccount, signIn, signOut, signedIn } from '../account.js';
+import { canSignIn, deleteAccount, signIn, signOut, signedIn } from '../account.js';
 import { inProgress } from '../session.js';
 import { el } from './dom.js';
 
@@ -17,7 +17,7 @@ const restart = () => { location.hash = '#/'; location.reload(); };
 
 /** The Account part of Settings, or nothing if Google sign-in hasn't been set up. */
 export function accountSection() {
-  if (!GOOGLE_CLIENT_ID) return null;
+  if (!canSignIn()) return null;
   const body = el('div.stack');
   const note = el('p.quiet', { role: 'status' });
   const say = (text) => { note.textContent = text; };

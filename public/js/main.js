@@ -1,4 +1,4 @@
-import { onAccount, sync } from './account.js';
+import { canSignIn, onAccount, serverFound, sync } from './account.js';
 import { api } from './api.js';
 import { catchUp, inProgress, sendWaiting, setServerTime, startDaily, today } from './session.js';
 import { Scene } from './scene/scene.js';
@@ -61,8 +61,11 @@ show();
 const day = today();
 api.status().then((res) => {
   if (!res.ok) return;
+  serverFound();
   setServerTime(res.now);
-  if (today() !== day && document.body.dataset.view === 'home') show();
+  const { view } = document.body.dataset;
+  // These pages mention signing in, which is only offered once the server answers.
+  if ((today() !== day && view === 'home') || (canSignIn() && ['stats', 'faq', 'privacy'].includes(view))) show({ behind: Boolean(document.querySelector('dialog[open]')) });
   sendWaiting().then(sync);
 });
 

@@ -24,7 +24,7 @@ export const RULES = {
 
 // Turns on "Sign in with Google". Paste your web client ID between the quotes: the README shows how
 // to get one. It is meant to be public. Never put a client SECRET here: the game doesn't need it.
-export const GOOGLE_CLIENT_ID = '';
+export const GOOGLE_CLIENT_ID = '1054037924694-illtdspt6me8lc8me1j94ucbnucq27rn.apps.googleusercontent.com';
 
 // Shown on the privacy, terms and safety pages. Fill both in before going online.
 export const OWNER = {

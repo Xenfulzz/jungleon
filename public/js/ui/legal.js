@@ -1,5 +1,6 @@
 // Privacy, terms and safety. These describe what the game really does: if that changes, change these too.
-import { GOOGLE_CLIENT_ID, OWNER } from '../config.js';
+import { canSignIn } from '../account.js';
+import { OWNER } from '../config.js';
 import { el } from './dom.js';
 import { topBar } from './shell.js';
 
@@ -24,14 +25,14 @@ export const privacy = page('Privacy', () => [
     'When you play a Daily Challenge: your random player code, the times you started and finished, the answers you typed, your score, and your leaderboard name if you choose one. Your name and score are public.',
     'When you report a missing answer: the answer and its category, without your name or player code.',
     'Your internet address is held in memory for up to a minute to stop floods of requests. The game doesn’t save it.')]],
-  GOOGLE_CLIENT_ID ? ['If you sign in with Google', [
+  canSignIn() ? ['If you sign in with Google', [
     p('Signing in is optional. Google sends us your name, email address and picture along with an ID number. We keep only the ID number, to recognise you next time, and save your game progress with it so it follows you between devices.'),
     p('Google’s button is loaded when you open Settings while signed out, and Google may then use its own cookies. ', el('a', { href: 'https://policies.google.com/privacy', target: '_blank', rel: 'noopener' }, 'Google’s privacy policy'), ' covers that part.')]] : null,
   ['Why we are allowed to use it', [p('To run the game you asked to play, and because we have a fair interest in stopping cheating and keeping names decent.')]],
   ['Who else sees it', [p('The company that hosts the game stores it for us and may keep its own short-term security logs, including internet addresses. We may share information if the law requires it.')]],
   ['How long it is kept', [p('Scores and accounts are kept until you ask us to delete them or the game closes. Reports of missing answers aren’t linked to you and may be kept.')]],
   ['Your choices and rights', [
-    p('You can ask to see, correct or delete your information, or object to how it’s used. ', GOOGLE_CLIENT_ID ? 'If you’re signed in, “Delete account” in Settings removes your account, progress and scores straight away. ' : '', 'Otherwise write to ', contact(), '. Depending on where you live, you can also complain to your data protection authority.')]],
+    p('You can ask to see, correct or delete your information, or object to how it’s used. ', canSignIn() ? 'If you’re signed in, “Delete account” in Settings removes your account, progress and scores straight away. ' : '', 'Otherwise write to ', contact(), '. Depending on where you live, you can also complain to your data protection authority.')]],
   ['Children', [p('Jungleon can be played without giving any personal details. Please don’t use your real name on the leaderboard. If you’re under 13, or under the age for online accounts where you live, ask a parent or guardian before signing in or choosing a name. Parents can ask us to delete a child’s information.')]],
   ['Changes', [p('If this page changes, the date at the top changes too.')]],
 ]);

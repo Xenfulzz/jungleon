@@ -1,7 +1,6 @@
 import { statistics } from '../core/stats.js';
 import { rankFor } from '../core/rating.js';
-import { GOOGLE_CLIENT_ID } from '../config.js';
-import { signedIn } from '../account.js';
+import { canSignIn, signedIn } from '../account.js';
 import { openSettings } from './settings.js';
 import { BANK, SUBJECTS, byId } from '../data/index.js';
 import { ratedGames, today } from '../session.js';
@@ -19,7 +18,7 @@ export function stats() {
   const scoreRow = (name, x) => el('tr', {}, el('th', { scope: 'row' }, name), el('td', {}, number(x.played)), el('td', {}, number(x.highest)), el('td', {}, number(x.average)));
   return { stop: 4, view: el('div.page', {}, topBar(), el('main.sheet', { id: 'main', tabindex: -1 },
     el('h1', {}, 'Your statistics'),
-    GOOGLE_CLIENT_ID && !signedIn() ? el('div.button-row', {}, el('p.quiet', {}, 'These are only saved in this browser.'), el('button.secondary', { type: 'button', onclick: () => openSettings(applySettings) }, 'Sign in to keep them')) : null,
+    canSignIn() && !signedIn() ? el('div.button-row', {}, el('p.quiet', {}, 'These are only saved in this browser.'), el('button.secondary', { type: 'button', onclick: () => openSettings(applySettings) }, 'Sign in to keep them')) : null,
     el('section', {}, rankCard(s.skill, s.rated),
       s.ratings.length > 1 ? form(s.ratings) : null,
       s.rated ? el('p.quiet', {}, `Best ever: ${bestRank.name}, rating ${number(Math.max(state.bestSkill, s.skill))}.`) : null,

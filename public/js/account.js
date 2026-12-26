@@ -1,5 +1,6 @@
 // Being signed in with Google, and keeping progress the same on every device.
 import { api } from './api.js';
+import { GOOGLE_CLIENT_ID } from './config.js';
 import { mergeProgress, progressOf } from './core/progress.js';
 import { store } from './store.js';
 
@@ -8,6 +9,10 @@ const listeners = new Set();
 let running = null;
 let again = false;
 
+let connected = false;
+export const serverFound = () => { connected = true; };
+/** Signing in needs a client ID and the game's server, so it's never offered where it can't work. */
+export const canSignIn = () => Boolean(GOOGLE_CLIENT_ID) && (connected || signedIn());
 export const signedIn = () => Boolean(store.get().account);
 /** Calls back when progress arrives from another device, or the player signs in or out. */
 export const onAccount = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };

@@ -1,6 +1,6 @@
 import { GAME, RULES } from '../config.js';
 import { BANK } from '../data/index.js';
-import { GOOGLE_CLIENT_ID } from '../config.js';
+import { canSignIn } from '../account.js';
 import { el, number } from './dom.js';
 import { rarityTable, topBar } from './shell.js';
 import { rankLadder } from './ranks.js';
@@ -48,7 +48,7 @@ export function faq() {
       p('No points and no time. They only lower the accuracy figure on your results, so guess freely.')]],
     ['board', 'How does the leaderboard work?', [
       p('Finished challenges are sent to the game’s server, which marks your answers again and checks the timing before adding your score. Ties go to whoever finished first.'),
-      p('Only Daily Challenges are sent. Your statistics, ranks, GEMs and Unlimited records are saved in this browser, so they don’t follow you to another device' + (GOOGLE_CLIENT_ID ? ' unless you sign in with Google in Settings.' : '.')),
+      p('Only Daily Challenges are sent. Your statistics, ranks, GEMs and Unlimited records are saved in this browser, so they don’t follow you to another device' + (canSignIn() ? ' unless you sign in with Google in Settings.' : '.')),
       p('If the server can’t be reached you can still play. The result is saved on your device, and the game tells you it isn’t on the leaderboard.')]],
   ];
   return { stop: 0, view: el('div.page', {}, topBar(),
