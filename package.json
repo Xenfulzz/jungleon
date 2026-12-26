@@ -1,0 +1,15 @@
+{
+  "name": "jungleon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A daily category challenge set in a pixel-art rainforest.",
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/*.test.js",
+    "preview-days": "node server/preview-days.js",
+    "reports": "node server/reports.js",
+    "rarity": "node tools/fetch-wikidata.mjs && node tools/build-rarity.mjs"
+  }
+}
