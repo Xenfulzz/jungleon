@@ -80,7 +80,16 @@ Adding or removing whole categories changes which ones come up on which day, **i
 
 ## Putting it online
 
-Host it somewhere that runs Node.js and keeps files on disk, because the leaderboard is a file. Set:
+The website is on GitHub Pages, which can't run the server. The server (leaderboard, parties, players online, Google sign-in) goes on Railway:
+
+1. On railway.com, sign in with GitHub, choose New Project, then this repository.
+2. Add a volume to the service with the mount path `/data`. Scores are kept there. Without it they are lost at every update.
+3. In the service's Settings, under Networking, choose Generate Domain.
+4. Paste that address into `SERVER.url` in `public/js/config.js` and upload.
+
+If the server stops, the website carries on without those features. No other settings are needed on Railway.
+
+To run everything on another host instead, pick one that runs Node.js and keeps files on disk, because the leaderboard is a file. Set:
 
 - `NODE_ENV=production`
 - `PORT`: most hosts set this for you

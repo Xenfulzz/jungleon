@@ -26,6 +26,13 @@ export const RULES = {
 // to get one. It is meant to be public. Never put a client SECRET here: the game doesn't need it.
 export const GOOGLE_CLIENT_ID = '1054037924694-illtdspt6me8lc8me1j94ucbnucq27rn.apps.googleusercontent.com';
 
+// The website and the game server can live in different places: the site on GitHub Pages, the server on Railway.
+// Paste the server's address into url, like 'https://something.up.railway.app'. Left empty, the site plays without one.
+export const SERVER = {
+  url: '',
+  sites: ['https://jungleon.xyz', 'https://www.jungleon.xyz'], // the only websites that use it, and that it answers
+};
+
 // Shown on the privacy, terms and safety pages. Fill both in before going online.
 export const OWNER = {
   name: '', // you, or your company

@@ -4,15 +4,18 @@ import { readFile, stat } from 'node:fs/promises';
 import { gzipSync } from 'node:zlib';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GOOGLE_CLIENT_ID } from '../public/js/config.js';
+import { GOOGLE_CLIENT_ID, SERVER } from '../public/js/config.js';
 import { openDatabase } from './db.js';
 import { createApi, ApiError } from './api.js';
 
 const ROOT = fileURLToPath(new URL('../public', import.meta.url));
-const DATA = process.env.DATABASE_FILE ?? fileURLToPath(new URL('../data/game.db', import.meta.url));
+// Railway sets these by itself, so nothing needs filling in there apart from adding a volume (its permanent storage).
+const RAILWAY = Boolean(process.env.RAILWAY_ENVIRONMENT_NAME ?? process.env.RAILWAY_PROJECT_ID);
+const VOLUME = process.env.RAILWAY_VOLUME_MOUNT_PATH;
+const DATA = process.env.DATABASE_FILE ?? (VOLUME && join(VOLUME, 'game.db')) ?? fileURLToPath(new URL('../data/game.db', import.meta.url));
 const PORT = Number(process.env.PORT ?? 4173);
 // On your own computer only you can reach it. Hosting services set PORT, which opens it up.
-const HOST = process.env.HOST ?? (process.env.PORT && process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
+const HOST = process.env.HOST ?? (RAILWAY || (process.env.PORT && process.env.NODE_ENV === 'production') ? '0.0.0.0' : '127.0.0.1');
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain; charset=utf-8',
@@ -22,8 +25,9 @@ const api = createApi(openDatabase(DATA));
 
 // Behind a hosting service every request seems to come from the host itself. TRUST_PROXY=1 reads the
 // player's address from the host's note instead. Only turn it on there: anyone else could fake the note.
+// Railway writes its note in X-Real-IP.
 const PROXY = process.env.TRUST_PROXY === '1';
-const addressOf = (req) => (PROXY && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
+const addressOf = (req) => (RAILWAY ? req.headers['x-real-ip'] : PROXY && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
 
 // A simple brake on abuse: 60 writes per minute per address. Parties ask for news every second and open
 // games check in every 30 seconds, and many players may share one address, so those have their own, higher limits.
@@ -42,7 +46,11 @@ async function readBody(req, limit) {
 }
 
 async function handleApi(req, res, url) {
-  const send = (status, data) => res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(data));
+  // Lets the game's own website use this server from its different address, and no other site.
+  const { origin } = req.headers;
+  const shared = { Vary: 'Origin', ...(SERVER.sites.includes(origin) && { 'Access-Control-Allow-Origin': origin }) };
+  if (req.method === 'OPTIONS') return res.writeHead(204, { ...shared, 'Access-Control-Allow-Methods': 'GET, POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '7200' }).end();
+  const send = (status, data) => res.writeHead(status, { ...shared, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(data));
   try {
     const action = api[`${req.method} ${url.pathname}`];
     if (!action) throw new ApiError(404, 'Not found');
@@ -91,5 +99,6 @@ server.on('error', (error) => {
 });
 server.listen(PORT, HOST, () => {
   console.log(`Jungleon is running at http://localhost:${PORT}`);
+  if (RAILWAY && !VOLUME && !process.env.DATABASE_FILE) console.log('WARNING: no volume is attached, so scores will be lost at the next update. Add one in Railway.');
   if (!GOOGLE_CLIENT_ID) console.log('Google sign-in is off. The README explains how to turn it on.');
 });

@@ -1,9 +1,13 @@
 // Talks to the game server. If there isn't one, every call says so and the game carries on locally.
+import { SERVER } from './config.js';
 import { store } from './store.js';
+
+// On the real website the server is somewhere else. On your own computer it's the one that sent the page.
+const HOME = SERVER.sites.includes(globalThis.location?.origin) ? SERVER.url : '';
 
 async function call(path, body) {
   try {
-    const res = await fetch('/api/' + path, {
+    const res = await fetch(HOME + '/api/' + path, {
       method: body ? 'POST' : 'GET', signal: AbortSignal.timeout(6000),
       ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     });
