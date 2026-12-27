@@ -29,7 +29,7 @@ export const GOOGLE_CLIENT_ID = '1054037924694-illtdspt6me8lc8me1j94ucbnucq27rn.
 // The website and the game server can live in different places: the site on GitHub Pages, the server on Railway.
 // Paste the server's address into url, like 'https://something.up.railway.app'. Left empty, the site plays without one.
 export const SERVER = {
-  url: '',
+  url: 'https://jungleon-production.up.railway.app',
   sites: ['https://jungleon.xyz', 'https://www.jungleon.xyz'], // the only websites that use it, and that it answers
 };
 
