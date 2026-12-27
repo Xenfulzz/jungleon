@@ -10,6 +10,7 @@ import { howToSteps, openHowToPlay, stat, topBar, trail } from './shell.js';
 import { emblem, rankCard } from './ranks.js';
 import { leaderboard } from './leaderboard.js';
 import { isConnected } from '../account.js';
+import { onOnline, playersOnline } from '../online.js';
 import { legalLinks } from './legal.js';
 
 export function untilNext() {
@@ -42,6 +43,14 @@ export function home({ go, play }) {
 
   const next = el('b.num', { role: 'timer' }, countdown());
   const timer = setInterval(() => { next.textContent = countdown(); if (today() !== day) go(''); }, 1000);
+  const online = el('p.online', { hidden: true });
+  const drawOnline = () => {
+    const n = playersOnline();
+    online.hidden = !n;
+    online.replaceChildren(el('i', { 'aria-hidden': 'true' }), n === 1 ? 'Just you online right now' : `${number(n)} players online now`);
+  };
+  drawOnline();
+  const stopOnline = onOnline(drawOnline);
   const mode = (href, name, text) => el('a.mode', { href }, el('b.pixel', {}, name), el('span', {}, text));
 
   const view = el('div.home', {},
@@ -61,7 +70,8 @@ export function home({ go, play }) {
         el('dl.menu-stats', {},
           stat('Streak', streak ? plural(streak, 'day') : '0 days'),
           stat('Personal best', best ? number(best) : 'None yet'),
-          el('div', {}, el('dt', {}, 'Rank'), el('dd', {}, el('a', { href: '#/stats' }, emblem(rank.index), rank.name)))))),
+          el('div', {}, el('dt', {}, 'Rank'), el('dd', {}, el('a', { href: '#/stats' }, emblem(rank.index), rank.name)))),
+        online)),
     el('div.below', {},
       el('div.columns', {},
         el('section', {}, el('h2', {}, 'Today’s leaderboard'),
@@ -71,5 +81,5 @@ export function home({ go, play }) {
       el('footer.home-foot', {},
         el('a.secondary', { href: OWNER.site, target: '_blank', rel: 'noopener' }, 'Check out more', el('span.sr', {}, ' from Xenfulz (opens in a new tab)')),
         legalLinks())));
-  return { view, stop: 0, leave: () => clearInterval(timer) };
+  return { view, stop: 0, leave: () => { clearInterval(timer); stopOnline(); } };
 }

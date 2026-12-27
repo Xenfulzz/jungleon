@@ -16,6 +16,7 @@ const me = () => { const { id, secret } = store.player(); return { playerId: id,
 
 export const api = {
   status: () => call('status'),
+  online: () => call('online', { playerId: store.player().id }),
   leaderboard: (day) => call(`leaderboard?day=${day}&player=${store.player().id}`),
   start: (day) => call('start', { ...me(), day, name: store.player().name }),
   finish: (day, rounds) => call('finish', { ...me(), day, rounds }),

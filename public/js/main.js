@@ -1,5 +1,6 @@
 import { canSignIn, onAccount, serverFound, sync } from './account.js';
 import { api } from './api.js';
+import { startCounting } from './online.js';
 import { catchUp, inProgress, sendWaiting, setServerTime, startDaily, today } from './session.js';
 import { scene } from './scene/start.js';
 import { walkDeeper } from './audio/ambience.js';
@@ -61,6 +62,7 @@ show();
 api.status().then((res) => {
   if (!res.ok) return;
   serverFound();
+  startCounting();
   setServerTime(res.now);
   const { view } = document.body.dataset;
   // These pages offer things that need the server: parties and signing in.

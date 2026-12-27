@@ -4,7 +4,7 @@ import { OWNER } from '../config.js';
 import { el } from './dom.js';
 import { topBar } from './shell.js';
 
-const UPDATED = '26 December 2026';
+const UPDATED = '27 December 2026';
 const p = (...text) => el('p', {}, ...text);
 const list = (...items) => el('ul', {}, items.map((x) => el('li', {}, x)));
 const contact = () => (OWNER.email ? el('a', { href: 'mailto:' + OWNER.email }, OWNER.email) : 'the contact address, which hasn’t been added yet');
@@ -24,6 +24,7 @@ export const privacy = page('Privacy', () => [
   ['What is kept on the server', [list(
     'When you play a Daily Challenge: your random player code, the times you started and finished, the answers you typed, your score, and your leaderboard name if you choose one. Your name and score are public.',
     'When you join a party: your party name, character, answers and score, shown to the others in it. If the party is open, anyone can see it’s there. This is only held in memory and disappears when the party ends.',
+    'While the game is open: a scrambled copy of your player code, to count how many people are online. It’s only held in memory and is dropped soon after you leave.',
     'When you report a missing answer: the answer and its category, without your name or player code.',
     'Your internet address is held in memory for up to a minute to stop floods of requests. The game doesn’t save it.')]],
   canSignIn() ? ['If you sign in with Google', [

@@ -99,6 +99,8 @@ small { font-size: .875rem; }
 .mode span { color: var(--mint); font-size: .9375rem; }
 .countdown { text-align: center; color: var(--mint); }
 .countdown b { color: var(--cream); }
+.online { display: flex; align-items: center; justify-content: center; gap: .5rem; padding-top: .625rem; border-top: 1px solid var(--moss); color: var(--mint); font-size: .9375rem; }
+.online i { width: 8px; height: 8px; background: var(--gem); animation: glow 2s ease-in-out infinite; }
 .menu-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; text-align: center; }
 .menu-stats dt, .stats dt { color: var(--mint); font-size: .9375rem; }
 .menu-stats dd { font-size: 1.125rem; font-weight: 700; }
@@ -380,6 +382,7 @@ input::placeholder { color: #4d665d; font-weight: 500; opacity: 1; }
 /* Movement */
 .burst { position: fixed; z-index: 9; pointer-events: none; }
 .burst i { position: absolute; width: 8px; height: 8px; margin: -4px; }
+@keyframes glow { 50% { opacity: .35; } }
 @keyframes nudge { from { transform: translateX(-6px); opacity: .3; } }
 @keyframes arrive { from { transform: translateY(-6px); opacity: 0; } }
 @keyframes pop { 20% { opacity: 1; transform: translateY(-4px); } to { opacity: 0; transform: translateY(-34px); } }

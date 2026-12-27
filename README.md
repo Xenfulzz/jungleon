@@ -90,7 +90,7 @@ Host it somewhere that runs Node.js and keeps files on disk, because the leaderb
 
 Before going online, fill in `OWNER` in `public/js/config.js`. The privacy, terms and safety pages (`public/js/ui/legal.js`) show it. Those pages are a starting draft, not legal advice.
 
-If only the `public` folder is hosted, for example on GitHub Pages, the game still works, but it tells players the global leaderboard isn't connected, and Google sign-in and missing-answer reports don't work.
+If only the `public` folder is hosted, for example on GitHub Pages, the game still works, but it tells players the global leaderboard isn't connected, the players-online count is hidden, and Google sign-in and missing-answer reports don't work.
 
 ## Good to know
 

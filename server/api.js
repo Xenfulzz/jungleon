@@ -14,6 +14,7 @@ import { partyRoutes } from './party.js';
 import { googleVerifier } from './google.js';
 
 const EARLY = 3_000; // allowance for clock and network differences
+export const ONLINE_MS = 75_000; // someone counts as online for this long after their game last checked in
 const ID = /^[a-zA-Z0-9-]{16,64}$/;
 
 export class ApiError extends Error {
@@ -78,11 +79,23 @@ export function createApi(db, { now = Date.now, verifyGoogle = googleVerifier({ 
     };
   }
 
+  // Who has the game open: scrambled player codes and when they last checked in. Only ever held in memory.
+  const online = new Map();
+
   return {
     ...accountRoutes({ db, need, signIn, hashOf, findPlayer: (id) => sql.player.get(id), verifyGoogle, now }),
     ...partyRoutes({ need, ID, hashOf, isFree, ownsPlayer, now }),
 
     'GET /api/status': () => ({ ok: true, day: dayNumber(now()), now: now() }),
+
+    'POST /api/online': ({ body }) => {
+      need(ID.test(body.playerId), 400, 'Missing player details');
+      const key = hashOf(body.playerId);
+      online.delete(key); // so the newest is always last, and the oldest can be dropped from the front
+      online.set(key, now());
+      for (const [k, seen] of online) { if (now() - seen < ONLINE_MS && online.size <= 50_000) break; online.delete(k); }
+      return { online: online.size };
+    },
 
     'GET /api/leaderboard': ({ query }) => {
       const today = dayNumber(now());
