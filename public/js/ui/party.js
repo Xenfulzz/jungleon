@@ -232,7 +232,7 @@ function playing(party, { jungle, leave }) {
     view.classList.toggle('is-intro', phase === 'intro');
     view.classList.toggle('is-review', phase === 'over');
     if (phase === 'over') { endRound(was); return; }
-    if (phase === 'intro') sound.round(); else panel.start(at.left);
+    if (phase === 'intro') { sound.round(); panel.intro(at.left); } else panel.start(at.left);
     panel.focus();
   }
 

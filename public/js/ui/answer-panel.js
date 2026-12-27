@@ -14,6 +14,7 @@ import { answerChip } from './review.js';
 export function answerPanel(submit, roundPoints) {
   let lastSecond = 0;
   let drain;
+  let filling;
   const time = el('span.time.num', { 'aria-hidden': 'true' });
   const bar = el('span.bar-fill');
   const prompt = el('h1.prompt');
@@ -22,6 +23,7 @@ export function answerPanel(submit, roundPoints) {
   const feedback = el('p.feedback', { role: 'status' });
   const found = el('ul.found', { 'aria-label': 'Accepted answers' });
   const roundScore = el('b.num');
+  const waitFill = el('i'); // the line under the round's name, so the wait before it doesn't look like a freeze
   const card = el('div.round-card', { 'aria-hidden': 'true' });
 
   // Tapping Submit mustn't close a phone's keyboard.
@@ -90,7 +92,12 @@ export function answerPanel(submit, roundPoints) {
       found.replaceChildren(...answers.map(chipFor).reverse());
       feedback.textContent = '';
       roundScore.textContent = number(roundPoints());
-      card.replaceChildren(el('p.pixel.round-name', {}, title), el('p', {}, SUBJECTS[question.subject]));
+      card.replaceChildren(el('p.pixel.round-name', {}, title), el('p', {}, SUBJECTS[question.subject]), el('span.wait-line', {}, waitFill));
+    },
+    /** Fills the line on the card before a round, with this many milliseconds left. */
+    intro(left) {
+      filling?.cancel();
+      filling = waitFill.animate([{ transform: `scaleX(${1 - left / RULES.introMs})` }, { transform: 'scaleX(1)' }], { duration: left, fill: 'forwards' });
     },
     /** Starts the bar, with this many milliseconds left. */
     start(left) {

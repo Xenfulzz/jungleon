@@ -48,7 +48,7 @@ export function game({ go, play, jungle, args }) {
     view.classList.toggle('is-intro', phase === 'intro');
     view.classList.toggle('is-review', phase === 'over');
     if (phase === 'over') return endRound(was);
-    if (phase === 'intro') sound.round(); else panel.start(at.left);
+    if (phase === 'intro') { sound.round(); panel.intro(at.left); } else panel.start(at.left);
     panel.focus();
     return undefined;
   }
