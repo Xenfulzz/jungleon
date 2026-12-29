@@ -11,9 +11,9 @@ export const RULES = {
   introMs: 3_200, // the "round 3 of 7" card shown before each category
   levels: [
     { name: 'Common', points: 100 },
-    { name: 'Good', points: 150 },
-    { name: 'Great', points: 200 },
-    { name: 'Amazing', points: 300 },
+    { name: 'Uncommon', points: 150 },
+    { name: 'Rare', points: 200 },
+    { name: 'Ultra Rare', points: 300 },
   ],
   gemPoints: 500, // the top answer: one hand-picked for each category (called "gem" in the code)
   gemName: 'Jungle Jackpot',

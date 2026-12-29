@@ -33,7 +33,7 @@ export function stats() {
         el('ul.strengths', {}, s.subjects.map((x) => el('li', {}, el('span', {}, SUBJECTS[x.id], el('small', {}, plural(x.rounds, 'round'))), el('b.num', {}, number(x.average)), el('span.meter', { 'aria-hidden': 'true' }, el('span', { style: { '--v': x.average / most } })))))]
         : el('p', {}, 'Finish a Daily Challenge or an Unlimited set and your strongest subjects will show up here.')),
     el('section', {}, el('h2', {}, 'Rarest finds'),
-      s.rare.length ? [el('p.quiet', {}, `${plural(s.rare.length, 'amazing answer')} so far. The latest are first.`), el('ul.finds', {}, s.rare.slice(0, 12).map((a) => el('li', {}, el('b', {}, a.name), el('small', {}, a.prompt))))]
+      s.rare.length ? [el('p.quiet', {}, `${plural(s.rare.length, 'Ultra Rare answer')} so far. The latest are first.`), el('ul.finds', {}, s.rare.slice(0, 12).map((a) => el('li', {}, el('b', {}, a.name), el('small', {}, a.prompt))))]
         : el('p', {}, 'Your 300-point answers will be collected here.')),
     gems(state.gems))) };
 }
