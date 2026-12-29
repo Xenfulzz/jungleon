@@ -11,18 +11,14 @@ export function faq() {
   const topics = [
     ['daily', 'How do daily challenges work?', [
       p(`Everyone gets the same ${RULES.rounds} categories each day, from ${RULES.rounds} different subjects. Every day has ${RULES.mix.E} gentler categories, ${RULES.mix.M} in the middle and ${RULES.mix.H} tough ones. A category can’t come back for at least ${RULES.noRepeatDays} days.`),
-      p('A new challenge starts at midnight UTC. The answers, rarity values and GEMs are fixed in advance, so nobody plays an easier version.'),
+      p('A new challenge starts at midnight UTC. The answers, rarity values and top answers are fixed in advance, so nobody plays an easier version.'),
       p('You get one official attempt a day. After each category you can look through the answers for as long as you like, and the next one starts when you say so. Once a round is running, though, its 25 seconds can’t be paused: refreshing or leaving doesn’t stop them. Everything you’ve entered is saved.')]],
     ['modes', 'What are the other modes?', [
       p('Unlimited gives you random sets of seven, one after another. It keeps its own best set and best run. Practice lets you play one category at a time, and Past challenges lets you replay an earlier day.'),
       p('None of them can change your daily score, streak or place on the leaderboard. Categories from today’s challenge and the week ahead are left out of Unlimited and Practice, so they aren’t spoiled.')]],
-    ['party', 'How do parties work?', [
-      p('Up to eight people play the same seven categories at the same time. Create a party and share its code, or join one from the list, where the fullest parties with room come first. Everyone starts with a random name and can change it in the lobby.'),
-      p('The host starts the game and can remove players. After each category there are 20 seconds to look at the answers, or the host can move on sooner. If the host leaves, someone else takes over.'),
-      p('You unlock more characters by playing, and more colours with daily streaks. They’re only for show. Parties don’t change your streak, records, rank or GEM collection.')]],
     ['ranks', 'How do ranks work?', [
       p('Your rating runs from 0 to 1,000 and shows how well you play Jungleon. It isn’t an IQ score or a measure of intelligence. Each finished Daily Challenge or Unlimited set is marked on:'),
-      el('ul', {}, el('li', {}, 'points scored (50%)'), el('li', {}, 'how rare your answers were (20%)'), el('li', {}, 'GEMs found (15%)'), el('li', {}, 'scoring evenly across all seven categories (15%)')),
+      el('ul', {}, el('li', {}, 'points scored (50%)'), el('li', {}, 'how rare your answers were (20%)'), el('li', {}, 'finding the Jungle Jackpot (15%)'), el('li', {}, 'scoring evenly across all seven categories (15%)')),
       p('Your rating is the average of your last ten sets. Playing more doesn’t raise it, and it can go down as well as up. The first few sets count for a little less, until there are five to go on.'),
       rankLadder(-1)]],
     ['answers', 'Where do the answers come from?', [
@@ -36,9 +32,9 @@ export function faq() {
         el('li', {}, 'A measured level. For people, places and titles, that’s how many language editions of Wikipedia cover it. For everyday words, it’s how often the word is spoken in film and TV subtitles.')),
       rarityTable(),
       p('The values are set in advance and are the same for everyone, whenever they play.')]],
-    ['gems', 'What makes an answer a GEM?', [
-      p(`Every category has exactly one GEM, worth ${RULES.gemPoints} points. It’s picked by hand, and it often isn’t the rarest answer. A good GEM is one that makes you grin when it lands: surprising, a bit clever, and something you really could think of in 25 seconds.`),
-      p('After each round you’ll see the GEM and why it was picked. The ones you find in Daily Challenges and Unlimited are kept in your GEM collection, on the Stats page.')]],
+    ['jackpot', 'What is a Jungle Jackpot?', [
+      p(`The best answer in a category, worth ${RULES.gemPoints} points. Every category has exactly one. It’s picked by hand, and it often isn’t the rarest answer. It’s one that makes you grin when it lands: surprising, a bit clever, and something you really could think of in 25 seconds.`),
+      p('After each round you’ll see what it was and why it was picked. The ones you find in Daily Challenges and Unlimited are kept in your collection, on the Stats page.')]],
     ['spelling', 'How forgiving is the spelling?', [
       p('Capital letters, accents, punctuation, “the” and plurals don’t matter. British and American spellings both count, and so do common short forms, such as UK for United Kingdom.'),
       p('Small typos are fixed too, as long as it’s clear what you meant. “Guatir” and “gitar” both count as guitar, and longer words get a little more leeway. The first letter has to be right, and answers of four letters or fewer need the right spelling.'),
@@ -53,7 +49,7 @@ export function faq() {
       p('No points and no time. They only lower the accuracy figure on your results, so guess freely.')]],
     ['board', 'How does the leaderboard work?', [
       p('Finished challenges are sent to the game’s server, which marks your answers again and checks the timing before adding your score. Ties go to whoever finished first.'),
-      p('Only Daily Challenges are sent. Your statistics, ranks, GEMs and Unlimited records are saved in this browser, so they don’t follow you to another device' + (canSignIn() ? ' unless you sign in with Google in Settings.' : '.')),
+      p('Only Daily Challenges are sent. Your statistics, ranks, collection and Unlimited records are saved in this browser, so they don’t follow you to another device' + (canSignIn() ? ' unless you sign in with Google in Settings.' : '.')),
       p('Choose a name to join it: press “Join leaderboard” on your results. Until then your score is kept, but not shown to anyone.'),
       p('Every name on the leaderboard belongs to one player. Capitals, spaces and accents don’t make it a different name.'),
       p('If the server can’t be reached you can still play. The result is saved on your device, and the game tells you it isn’t on the leaderboard.')]],

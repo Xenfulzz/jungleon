@@ -4,7 +4,7 @@ import { OWNER } from '../config.js';
 import { el } from './dom.js';
 import { topBar } from './shell.js';
 
-const UPDATED = '27 December 2026';
+const UPDATED = '29 December 2026';
 const p = (...text) => el('p', {}, ...text);
 const list = (...items) => el('ul', {}, items.map((x) => el('li', {}, x)));
 const contact = () => (OWNER.email ? el('a', { href: 'mailto:' + OWNER.email }, OWNER.email) : 'the contact address, which hasn’t been added yet');
@@ -20,10 +20,9 @@ const page = (title, topics) => () => ({ stop: 0, view: el('div.page', {}, topBa
 export const privacy = page('Privacy', () => [
   ['The short version', [p('You can play without an account. There are no adverts, no tracking cookies, and your information is never sold.')]],
   ['Who is responsible', [p('Jungleon is run by ', owner(), '. For anything about your information, write to ', contact(), '.')]],
-  ['What is kept in your browser', [p('Your settings, results, streak, rank, statistics and GEMs, plus a random player code so the leaderboard knows it’s you. The game needs these to work. Clearing this site’s data in your browser removes them.')]],
+  ['What is kept in your browser', [p('Your settings, results, streak, rank, statistics and collection, plus a random player code so the leaderboard knows it’s you. The game needs these to work. Clearing this site’s data in your browser removes them.')]],
   ['What is kept on the server', [list(
     'When you play a Daily Challenge: your random player code, the times you started and finished, the answers you typed, your score, and your leaderboard name if you choose one. Your name and score are public.',
-    'When you join a party: your party name, character, answers and score, shown to the others in it. If the party is open, anyone can see it’s there. This is only held in memory and disappears when the party ends.',
     'While the game is open: a scrambled copy of your player code, to count how many people are online. It’s only held in memory and is dropped soon after you leave.',
     'When you report a missing answer: the answer and its category, without your name or player code.',
     'Your internet address is held in memory for up to a minute to stop floods of requests. The game doesn’t save it.')]],
@@ -51,12 +50,11 @@ export const terms = page('Terms', () => [
 ]);
 
 export const safety = page('Safety', () => [
-  ['What other people can see', [p('Your leaderboard name and Daily Challenge score. In a party, also your party name, character and score. There’s no chat, no messages, no profiles and no photos.')]],
+  ['What other people can see', [p('Your leaderboard name and Daily Challenge score. There’s no chat, no messages, no profiles and no photos.')]],
   ['Choosing a name', [p('Use a nickname. Don’t include your full name, school, address, phone number or anything else private. Names can’t include:'),
     list('swearing, sexual words or slurs', 'hate, threats, bullying or support for violence', 'someone else’s private information', 'adverts or links')]],
   ['How names are checked', [p('A filter blocks rude names, including common disguises. No filter is perfect, so we can also remove a name by hand.')]],
-  ['Parties', [p('Open parties can be joined by anyone. To play only with people you know, turn off “Show in open parties” and share the code. The host can remove a player, who then can’t come back. You can leave at any time.')]],
-  ['Reporting something', [p('If you see a name that shouldn’t be there, or anything else that worries you, write to ', contact(), '. Say which day’s leaderboard or which party it was in. We’ll look at it and remove it if it breaks the rules.')]],
+  ['Reporting something', [p('If you see a name that shouldn’t be there, or anything else that worries you, write to ', contact(), '. Say which day’s leaderboard it was on. We’ll look at it and remove it if it breaks the rules.')]],
   ['If someone is in danger', [p('Contact your local emergency services first.')]],
   ['Taking breaks', [p('Streaks are only for fun. Missing a day costs nothing but the number.')]],
 ]);

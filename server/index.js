@@ -29,9 +29,9 @@ const api = createApi(openDatabase(DATA));
 const PROXY = process.env.TRUST_PROXY === '1';
 const addressOf = (req) => (RAILWAY ? req.headers['x-real-ip'] : PROXY && req.headers['x-forwarded-for']?.split(',').at(-1).trim()) || req.socket.remoteAddress;
 
-// A simple brake on abuse: 60 writes per minute per address. Parties ask for news every second and open
-// games check in every 30 seconds, and many players may share one address, so those have their own, higher limits.
-const OFTEN = { '/api/party/poll': 1500, '/api/online': 600 };
+// A simple brake on abuse: 60 writes per minute per address. Open games check in
+// every 30 seconds, and many players may share one address, so that has its own, higher limit.
+const OFTEN = { '/api/online': 600 };
 const recent = new Map();
 setInterval(() => recent.clear(), 60_000).unref();
 const tooMany = (who, most) => { const n = (recent.get(who) ?? 0) + 1; recent.set(who, n); return n > most; };

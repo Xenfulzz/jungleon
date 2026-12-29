@@ -1,4 +1,4 @@
-// What a finished round looks like: the points, your answers, the GEM and what you missed.
+// What a finished round looks like: the points, your answers, the best answer and what you missed.
 // Used between rounds and again on the results page.
 import { RULES } from '../config.js';
 import { seededRandom, shuffle } from '../core/daily.js';
@@ -8,17 +8,7 @@ import { reportMissing } from '../session.js';
 import { el, icon, number, plural } from './dom.js';
 
 const levelOf = (a) => (a.gem ? 'gem' : 'r' + RULES.levels.findIndex((l) => l.points === a.points));
-export const answerChip = (a) => el(`li.${levelOf(a)}`, {}, a.gem ? icon('gem') : null, el('span', {}, a.name), el('b', {}, a.points));
-
-/** "4 common, 400" and so on, adding up to the round score. */
-export function breakdown(record) {
-  const rows = RULES.levels.map((level, i) => ({ ...level, className: 'r' + i, count: record.found.filter((a) => !a.gem && a.points === level.points).length }));
-  rows.push({ name: 'GEM', points: RULES.gemPoints, className: 'gem', count: record.found.filter((a) => a.gem).length });
-  const used = rows.filter((r) => r.count);
-  if (!used.length) return null;
-  return el('table.breakdown', {}, el('caption.sr', {}, 'Points breakdown'), el('tbody', {},
-    used.map((r) => el('tr', {}, el('th', { scope: 'row' }, el(`span.dot.${r.className}`), r.name), el('td', {}, `${r.count} × ${r.points}`), el('td', {}, el('b', {}, number(r.count * r.points)))))));
-}
+export const answerChip = (a) => el(`li.${levelOf(a)}`, {}, a.gem ? icon('crown') : null, el('span', {}, a.name), el('b', {}, a.points));
 
 /** A handful of good answers the player didn't get: mostly rare, with a couple of easier ones. */
 function goodMisses(q, record) {
@@ -35,12 +25,11 @@ export function roundReview(record) {
   const gotGem = record.found.some((a) => a.gem);
   const misses = q ? goodMisses(q, record) : [];
   return el('div.review-body', {},
-    gem ? el(`div.gem-note${gotGem ? '.got' : ''}`, {}, icon('gem'),
-      el('p', {}, el('b', {}, gotGem ? `You found the GEM: ${gem.name}, +${RULES.gemPoints}` : `The GEM was ${gem.name}`), el('span', {}, q.gemNote))) : null,
+    gem ? el(`div.gem-note${gotGem ? '.got' : ''}`, {}, icon('crown'),
+      el('p', {}, el('b', {}, gotGem ? `You got the ${RULES.gemName}: ${gem.name}, +${RULES.gemPoints}` : `The ${RULES.gemName} was ${gem.name}`), el('span', {}, q.gemNote))) : null,
     el('div.review-columns', {},
-      el('section', {}, el('h3', {}, record.found.length ? `Accepted (${record.found.length})` : 'No accepted answers'),
-        record.found.length ? el('ul.found', {}, [...record.found].sort((a, b) => b.points - a.points).map(answerChip)) : el('p.quiet', {}, 'It happens. Have a look at what would have counted.'),
-        breakdown(record)),
+      el('section', {}, el('h3', {}, record.found.length ? `Your answers (${record.found.length})` : 'No accepted answers'),
+        record.found.length ? el('ul.found', {}, [...record.found].sort((a, b) => b.points - a.points).map(answerChip)) : el('p.quiet', {}, 'It happens. Have a look at what would have counted.')),
       misses.length ? el('section', {}, el('h3', {}, 'Good ones you missed'), el('ul.found.unearned', {}, misses.map(answerChip))) : null),
     record.missed.length ? el('section', {}, el('h3', {}, `Not accepted (${record.missed.length})`),
       el('div.missed', {}, record.missed.map((text) => reportButton(record.id, text))),
@@ -88,7 +77,7 @@ export function roundRow(record, i, most) {
   const details = el('details', {},
     el('summary', {},
       el('span.n.pixel', {}, i + 1),
-      el('span.what', {}, record.prompt, el('small', {}, plural(record.found.length, 'answer'), record.found.some((a) => a.gem) ? [record.found.length === 1 ? ', and it’s the GEM ' : ', including the GEM ', icon('gem')] : null)),
+      el('span.what', {}, record.prompt, el('small', {}, plural(record.found.length, 'answer'), record.found.some((a) => a.gem) ? [`, with the ${RULES.gemName} `, icon('crown')] : null)),
       el('b.num', {}, number(record.score)),
       el('span.meter', { 'aria-hidden': 'true' }, el('span', { style: { '--v': record.score / most } }))), body);
   details.addEventListener('toggle', () => { if (details.open && !body.childElementCount) body.append(roundReview(record)); });

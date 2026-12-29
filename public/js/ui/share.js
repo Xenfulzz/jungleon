@@ -65,8 +65,8 @@ export async function drawCard(result, { title, extra }, jungle) {
     ctx.fillText(label, left, y + 24);
     if (gem) {
       const x = left + ctx.measureText(label).width + 16;
-      ctx.fillStyle = '#8fe3d6';
-      ['.######.', '#.####.#', '########', '.######.', '..####..', '...##...'].forEach((row, dy) => [...row].forEach((c, dx) => { if (c === '#') ctx.fillRect(x + dx * 4, y + 2 + dy * 4, 4, 4); }));
+      ctx.fillStyle = '#ffd257';
+      ['#..##..#', '##.##.##', '########', '########', '########'].forEach((row, dy) => [...row].forEach((c, dx) => { if (c === '#') ctx.fillRect(x + dx * 4, y + 2 + dy * 4, 4, 4); }));
     }
     const cells = 40;
     const lit = Math.round((r.score / most) * cells);
@@ -80,7 +80,7 @@ export async function drawCard(result, { title, extra }, jungle) {
 
 export function shareText(result, { title, extra }) {
   const most = Math.max(1, ...result.rounds.map((r) => r.score));
-  const blocks = result.rounds.map((r) => (r.found.some((a) => a.gem) ? '💎' : r.score === 0 ? '⬛' : r.score / most > 0.6 ? '🌳' : r.score / most > 0.25 ? '🌿' : '🌱')).join('');
+  const blocks = result.rounds.map((r) => (r.found.some((a) => a.gem) ? '👑' : r.score === 0 ? '⬛' : r.score / most > 0.6 ? '🌳' : r.score / most > 0.25 ? '🌿' : '🌱')).join('');
   const link = /^(localhost|127\.)/.test(location.hostname) ? '' : '\n' + location.origin;
   return `${GAME.name} ${title}: ${number(result.score)} points\n${blocks}\n${plural(result.correct, 'answer')}${extra ? `, ${extra}` : ''}${link}`;
 }

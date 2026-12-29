@@ -12,10 +12,9 @@ import { results, summary } from './ui/results.js';
 import { archive, practice, unlimited } from './ui/modes.js';
 import { stats } from './ui/stats.js';
 import { faq } from './ui/faq.js';
-import { party } from './ui/party.js';
 import { privacy, safety, terms } from './ui/legal.js';
 
-const screens = { '': home, play: game, results, summary, unlimited, practice, party, archive, history: archive, stats, faq, privacy, terms, safety };
+const screens = { '': home, play: game, results, summary, unlimited, practice, archive, history: archive, stats, faq, privacy, terms, safety };
 const app = document.getElementById('app');
 const jungle = {
   walkTo(stop, options) { scene.walkTo(stop, options); walkDeeper(stop); },
@@ -65,7 +64,7 @@ api.status().then((res) => {
   startCounting();
   setServerTime(res.now);
   const { view } = document.body.dataset;
-  // These pages offer things that need the server: parties and signing in.
+  // These pages offer things that need the server, such as signing in.
   if (view === 'home' || (canSignIn() && ['stats', 'faq', 'privacy'].includes(view))) show({ behind: Boolean(document.querySelector('dialog[open]')) });
   sendWaiting().then(sync);
 });

@@ -155,8 +155,8 @@ test('playing a lot doesn’t raise a rank, and early ratings are held back', ()
   assert.equal(skillFrom(Array(10).fill(typical)), skillFrom(Array(500).fill(typical)));
   assert.ok(skillFrom([900]) < skillFrom(Array(5).fill(900)));
   assert.ok(rankFor(skillFrom(Array(500).fill(typical))).index <= 2);
-  assert.equal(rankFor(skillFrom(Array(5).fill(gameRating(set(seven(13), 180, 4))))).name, 'Jungle Legend');
-  assert.equal(rankFor(0).name, 'Explorer');
+  assert.equal(rankFor(skillFrom(Array(5).fill(gameRating(set(seven(13), 180, 4))))).name, 'Jungle King');
+  assert.equal(rankFor(0).name, 'Sleepy Sloth');
   assert.equal(rankFor(1000).next, null);
 });
 

@@ -27,7 +27,7 @@ export function game({ go, play, jungle, args }) {
     const result = session.submit(text);
     score.textContent = number(session.score);
     return result;
-  }, () => session.round.score);
+  });
   const { input } = panel;
   const view = el('div.game', {}, topBar({ nav: false }),
     el('main.play', { id: 'main' },
@@ -37,7 +37,7 @@ export function game({ go, play, jungle, args }) {
   function showRound() {
     const i = session.index;
     jungle.walkTo(Math.min(7, i + 1));
-    progress.replaceChildren(...(total > 1 ? [trail(i, i, total)] : []), el('span', {}, total > 1 ? `${label}, round ${i + 1} of ${total}` : label));
+    progress.replaceChildren(...(total > 1 ? [trail(i, i, total)] : []), el('span', {}, total > 1 ? `Round ${i + 1} of ${total}` : label));
     panel.show(session.question, session.round.found.map((n) => session.question.answers[n]), total === 1 ? 'Get ready' : i === total - 1 ? 'Final round' : `Round ${i + 1}`);
     score.textContent = number(session.score);
   }
@@ -81,7 +81,7 @@ export function game({ go, play, jungle, args }) {
     window.scrollTo(0, 0);
     heading.focus({ preventScroll: true });
     announce(`Time’s up. ${number(record.score)} points from ${plural(record.found.length, 'answer')}.`);
-    if (record.found.some((a) => a.gem) && was === 'play') burst(review.querySelector('.gem-note'), { count: 16 });
+    if (record.found.some((a) => a.gem) && was === 'play') burst(review.querySelector('.gem-note'), { count: 16, colors: ['#ffd257', '#fff0b8'] });
     return undefined;
   }
 

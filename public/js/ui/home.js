@@ -1,15 +1,14 @@
-import { GAME, OWNER } from '../config.js';
-import { dayDate, msToNextDay } from '../core/daily.js';
+import { OWNER } from '../config.js';
+import { msToNextDay } from '../core/daily.js';
 import { rankFor } from '../core/rating.js';
 import { currentStreak } from '../core/streak.js';
 import { store } from '../store.js';
 import { inProgress, ratedGames, resultFor, serverNow, skill, today } from '../session.js';
 import { drawLogo } from './logo.js';
-import { el, icon, longDate, number, plural } from './dom.js';
-import { howToSteps, openHowToPlay, stat, topBar, trail } from './shell.js';
-import { emblem, rankCard } from './ranks.js';
+import { el, icon, number, plural } from './dom.js';
+import { openHowToPlay, rarityTable, topBar, trail } from './shell.js';
+import { emblem } from './ranks.js';
 import { leaderboard } from './leaderboard.js';
-import { isConnected } from '../account.js';
 import { onOnline, playersOnline } from '../online.js';
 import { legalLinks } from './legal.js';
 
@@ -35,11 +34,8 @@ export function home({ go, play }) {
     return openHowToPlay(() => { store.update((s) => { s.briefed = true; }); play('daily'); });
   };
   const daily = Object.values(store.get().results);
-  const best = Math.max(0, ...daily.map((r) => r.score));
   const streak = currentStreak(daily.map((r) => r.day), day);
-  const rating = skill();
-  const rank = rankFor(rating);
-  const finished = running ? running.rounds.filter((r) => r.done).length : result ? 7 : 0;
+  const rank = rankFor(skill());
 
   const next = el('b.num', { role: 'timer' }, countdown());
   const timer = setInterval(() => { next.textContent = countdown(); if (today() !== day) go(''); }, 1000);
@@ -47,37 +43,29 @@ export function home({ go, play }) {
   const drawOnline = () => {
     const n = playersOnline();
     online.hidden = !n;
-    online.replaceChildren(el('i', { 'aria-hidden': 'true' }), n === 1 ? 'Just you online right now' : `${number(n)} players online now`);
+    online.replaceChildren(el('i', { 'aria-hidden': 'true' }), n === 1 ? 'Just you online' : `${number(n)} online now`);
   };
   drawOnline();
   const stopOnline = onOnline(drawOnline);
-  const mode = (href, name, text) => el('a.mode', { href }, el('b.pixel', {}, name), el('span', {}, text));
+  const mode = (href, name) => el('a.mode.pixel', { href }, name);
 
   const view = el('div.home', {},
     el('section.hero', {},
       topBar({ home: false }),
-      el('div.title', {}, el('h1', {}, drawLogo()),
-        el('div.plaque', {}, el('p.tagline.pixel', {}, GAME.tagline), el('p', {}, '7 categories, 25 seconds each. Rarer answers score more.'))),
-      el(`main.menu${result ? '.finished' : ''}`, { id: 'main', tabindex: -1 },
-        el('div.menu-head', {}, el('p', {}, el('b', {}, `Daily Challenge #${shown}`), el('span', {}, longDate(dayDate(shown)))), trail(finished)),
-        el(`button.primary${result ? '' : '.big'}`, { type: 'button', 'data-sound': result ? 'click' : 'start', onclick: start }, result ? null : icon('play'), result ? 'See results' : running ? 'Continue' : 'Play'),
-        el('p.countdown', {}, 'Next Daily Challenge in ', next),
-        el('nav.modes', { 'aria-label': 'Game modes' },
-          isConnected() ? mode('#/party', 'Party', 'Play with others') : null,
-          mode('#/unlimited', 'Unlimited', 'New sets, no waiting'),
-          mode('#/practice', 'Practice', 'Pick any category'),
-          mode('#/archive', 'Past challenges', 'Replay earlier days')),
-        el('dl.menu-stats', {},
-          stat('Streak', streak ? plural(streak, 'day') : '0 days'),
-          stat('Personal best', best ? number(best) : 'None yet'),
-          el('div', {}, el('dt', {}, 'Rank'), el('dd', {}, el('a', { href: '#/stats' }, emblem(rank.index), rank.name)))),
-        online)),
+      el('div.title', {}, el('h1', {}, drawLogo())),
+      el('main.menu', { id: 'main', tabindex: -1 },
+        el('div.menu-head', {}, el('b', {}, `Daily Challenge #${shown}`), el('p.countdown', {}, 'Next in ', next)),
+        el('button.primary.big', { type: 'button', 'data-sound': result ? 'click' : 'start', onclick: start }, result ? null : icon('play'), result ? 'See results' : running ? 'Continue' : 'Play'),
+        running ? trail(running.rounds.filter((r) => r.done).length) : el('p.tip', {}, result ? `You scored ${number(result.score)} today.` : '7 categories, 25 seconds each. Unusual answers score more.'),
+        el('nav.modes', { 'aria-label': 'Other ways to play' }, mode('#/unlimited', 'Unlimited'), mode('#/practice', 'Practice'), mode('#/archive', 'Past days')),
+        el('div.menu-foot', {}, online,
+          streak ? el('p', {}, `${plural(streak, 'day')} streak`) : null,
+          ratedGames().length ? el('a', { href: '#/stats' }, emblem(rank.index), rank.name) : null))),
     el('div.below', {},
       el('div.columns', {},
         el('section', {}, el('h2', {}, 'Today’s leaderboard'),
           leaderboard(day, { limit: 5, empty: 'Nobody has finished today’s challenge yet. You could be first.' })),
-        el('section', {}, el('h2', {}, 'Your rank'), rankCard(rating, ratedGames().length), el('p', {}, el('a', { href: '#/stats' }, 'See all your statistics and GEMs')))),
-      el('section.how', {}, el('h2', {}, 'How to play'), el('div.how-grid', {}, howToSteps()), el('p', {}, el('a', { href: '#/faq' }, 'How answers, rarity, GEMs and ranks work'))),
+        el('section', {}, el('h2', {}, 'What answers are worth'), rarityTable(), el('p', {}, el('a', { href: '#/faq' }, 'How it all works')))),
       el('footer.home-foot', {},
         el('a.secondary', { href: OWNER.site, target: '_blank', rel: 'noopener' }, 'Check out more', el('span.sr', {}, ' from Xenfulz (opens in a new tab)')),
         legalLinks())));

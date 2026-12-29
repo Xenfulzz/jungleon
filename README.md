@@ -6,7 +6,6 @@ A daily browser trivia game: seven categories, 25 seconds each, name everything 
 
 - **Daily Challenge**: the same seven categories for everyone, once a day. Counts towards streaks, records, rank and the leaderboard.
 - **Unlimited**: random sets of seven for as long as you like, with separate records. Finished sets count towards rank.
-- **Party**: up to eight people play the same categories together, with a code or from the list of open parties. Needs the server.
 - **Practice**: any single category. Only the best score for that category is kept.
 - **Past challenges**: replay earlier days as practice.
 
@@ -36,7 +35,7 @@ Then open http://localhost:4173. Press Ctrl+C in the window to stop it.
 
 - `public/js/config.js`: the name, launch date, timings, points and rank levels
 - `public/js/data/questions/`: the categories and accepted answers
-- `public/js/data/gems.js`: each category's GEM and why it was picked
+- `public/js/data/gems.js`: each category's Jungle Jackpot and why it was picked
 - `public/js/core/`: the rules (daily picks, matching, scoring, clock, rating, statistics), shared by the browser and the server
 - `public/js/session.js`: runs a game in any mode and saves it
 - `public/js/ui/`: the screens, one file each
@@ -44,13 +43,11 @@ Then open http://localhost:4173. Press Ctrl+C in the window to stop it.
 - `public/js/scene/`: the pixel jungle, drawn in code and kept off the main thread where the browser allows it
 - `public/img/`: still pictures of the jungle, shown while the moving one loads. If you change the scene, replace them too
 - `server/`: the website, leaderboard and missing-answer reports
-- `server/party.js`: parties. They live in memory, so restarting the server ends them, and the game must run as a single server
-- `public/js/core/avatars.js`: party characters and colours, and how each is unlocked
 - `data/game.db`: scores and reports. Back this file up once the game is online.
 
 ## Turning on Google sign-in
 
-Signing in keeps a player's streak, rank, statistics and GEMs on every device. It is optional, and off until you add a client ID. It is free.
+Signing in keeps a player's streak, rank, statistics and collection on every device. It is optional, and off until you add a client ID. It is free.
 
 1. Open https://console.cloud.google.com/auth/clients and sign in. Create a project if it asks for one, and fill in the app name and contact email.
 2. Choose **Create client**, then **Web application**.
@@ -74,13 +71,13 @@ basil, parsley, mint // tarragon, dill // lovage, chervil=french parsley
 - Answers go from common to uncommon to rare, separated by `//`.
 - `=` adds another accepted name for the same answer.
 
-After editing, run `npm run rarity` and then `npm test`. A new category also needs a line in `gems.js`.
+After editing, run `npm run rarity` and then `npm test`. A new category also needs a line in `gems.js`, which holds each category's top answer, the "Jungle Jackpot".
 
 Adding or removing whole categories changes which ones come up on which day, **including days people have already played**. Saved results keep their own copy, so they are safe, but do it just after midnight UTC and never in the middle of a challenge. Adding answers to an existing category is safe between days.
 
 ## Putting it online
 
-The website is on GitHub Pages, which can't run the server. The server (leaderboard, parties, players online, Google sign-in) goes on Railway:
+The website is on GitHub Pages, which can't run the server. The server (leaderboard, players online, Google sign-in) goes on Railway:
 
 1. On railway.com, sign in with GitHub, choose New Project, then this repository.
 2. Add a volume to the service with the mount path `/data`. Scores are kept there. Without it they are lost at every update.
@@ -105,7 +102,7 @@ If only the `public` folder is hosted, for example on GitHub Pages, the game sti
 
 - The server marks every answer again and checks the timing, so a made-up score is refused. The answer lists are sent to the browser, though, so someone determined could look them up.
 - Players are remembered by browser. There are no accounts or passwords, so clearing the browser's data starts a new player.
-- Streaks, ranks, statistics, GEMs and Unlimited records are also kept in the browser. Google sign-in also saves them on the server.
+- Streaks, ranks, statistics, the collection and Unlimited records are also kept in the browser. Google sign-in also saves them on the server.
 - Rude names are kept off the leaderboard by `server/names.js`, including common disguises such as swapped numbers. No filter catches everything: add words to the lists there, then run `npm test` and restart.
 - Browsers block sound until the first click or key press, so the jungle starts then.
 - Rarity uses Wikipedia language counts from Wikidata (public domain) and the SUBTLEX-US word frequency list, from the npm package `subtlex-word-frequencies`.

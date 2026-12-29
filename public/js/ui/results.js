@@ -1,3 +1,4 @@
+import { RULES } from '../config.js';
 import { dayDate } from '../core/daily.js';
 import { gameRating, rankFor, skillFrom } from '../core/rating.js';
 import { currentStreak } from '../core/streak.js';
@@ -9,7 +10,7 @@ import { burst, isCalm, openDialog, stat, topBar } from './shell.js';
 import { drawLogo } from './logo.js';
 import { nameForm } from './settings.js';
 import { leaderboard } from './leaderboard.js';
-import { emblem } from './ranks.js';
+import { celebrateRank, emblem } from './ranks.js';
 import { roundRow } from './review.js';
 import { openShare } from './share.js';
 import { untilNext } from './home.js';
@@ -87,21 +88,27 @@ function resultPage(result, { spot = null, title, subtitle, praise, actions, sta
   const most = Math.max(1, ...result.rounds.map((r) => r.score));
   const best = result.rounds[result.best];
   const worst = result.rounds[result.worst];
+  const rank = result.mode === 'practice' ? null : rankChange(result);
   const total = el('p.grand', {}, drawLogo(number(result.score)));
   const view = el(`div.page.results${animate ? '.reveal' : ''}`, {}, topBar(),
     el('main.sheet', { id: 'main', tabindex: -1 },
       el('header.result-head', {}, el('h1', {}, title), el('p.quiet', {}, subtitle), total, el('p', {}, praise), el('div.button-row', {}, actions)),
       el('dl.stats.wide', {},
-        stat('Correct answers', number(result.correct)), stat('Submitted', number(result.submitted)), stat('Accuracy', result.accuracy + '%'),
-        stat('GEMs', `${result.rounds.filter((r) => r.found.some((a) => a.gem)).length} of ${result.rounds.length}`), stats),
-      result.mode === 'practice' ? null : rankChange(result),
+        stat('Correct answers', number(result.correct)), stat('Accuracy', result.accuracy + '%'),
+        stat(RULES.gemName, `${result.rounds.filter((r) => r.found.some((a) => a.gem)).length} of ${result.rounds.length}`), stats),
+      rank?.line,
       el('p.best-worst', {}, result.score
         ? [el('span', {}, 'Best category: ', el('b', {}, best.prompt)), el('span', {}, 'Toughest: ', el('b', {}, worst.prompt))]
         : 'No answers landed this time. The rounds below show what would have counted.'),
-      el('section', {}, el('div.rounds-head', {}, el('h2', {}, 'Your seven rounds'), spot), el('p.quiet', {}, 'Open a round to see its answers and GEM again.'), el('ol.round-list', {}, result.rounds.map((r, i) => roundRow(r, i, most)))),
+      el('section', {}, el('div.rounds-head', {}, el('h2', {}, 'Your seven rounds'), spot), el('p.quiet', {}, 'Open a round to see its answers again.'), el('ol.round-list', {}, result.rounds.map((r, i) => roundRow(r, i, most)))),
       after));
   let stop = () => {};
-  return { view, stop: 7, leave: () => stop(), ready: () => { if (reveal) sound.complete(); if (animate) stop = countUp(total, result.rounds.map((r) => r.score)); } };
+  let moment;
+  return { view, stop: 7, leave: () => { stop(); clearTimeout(moment); }, ready: () => {
+    if (reveal) sound.complete();
+    if (reveal && (rank?.up || rank?.first)) moment = setTimeout(() => celebrateRank(rank.index, rank.first), animate ? 3600 : 500);
+    if (animate) stop = countUp(total, result.rounds.map((r) => r.score));
+  } };
 }
 
 /** This set's rating, and what it did to the player's rank. */
@@ -114,9 +121,9 @@ function rankChange(result) {
   const rank = rankFor(after);
   const before = rankFor(skillFrom(all.slice(0, at)));
   const up = at > 0 && rank.index > before.index;
-  return el(`div.rank-line${up ? '.up' : ''}`, {}, emblem(rank.index), el('p', {},
+  return { up, first: at === 0, index: rank.index, line: el(`div.rank-line${up ? '.up' : ''}`, {}, emblem(rank.index), el('p', {},
     el('b', {}, up ? `Promoted to ${rank.name}` : rank.name),
-    el('span', {}, `This set rated ${number(all[at])} of 1,000. Your rating ${at ? 'is now' : 'starts at'} ${number(after)}. `, el('a', { href: '#/stats' }, 'See your rank'))));
+    el('span', {}, `This set rated ${number(all[at])} of 1,000. Your rating ${at ? 'is now' : 'starts at'} ${number(after)}. `, el('a', { href: '#/stats' }, 'See your rank')))) };
 }
 
 /** Adds the rounds to the total one at a time, in step with the rows appearing. */

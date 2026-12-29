@@ -24,7 +24,7 @@ export function accountSection() {
 
   async function paintSignedOut() {
     const place = el('div.google-button');
-    body.replaceChildren(el('p', {}, 'Keep your streak, rank, stats and GEMs on every device. Progress in this browser is added to your account.'), place);
+    body.replaceChildren(el('p', {}, 'Keep your streak, rank, stats and collection on every device. Progress in this browser is added to your account.'), place);
     try { await loadGoogle(); } catch { return say('Google sign-in couldn’t load. Check your connection, or whether an ad blocker is stopping it.'); }
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
@@ -56,7 +56,7 @@ export function accountSection() {
       el('p', {}, 'You’re signed in with Google. Your progress is saved to your account.'),
       el('div.button-row', {},
         el('button.secondary', { type: 'button', onclick: () => ask(`Sign out? This browser goes back to a fresh start. Your progress stays in your account.${unfinished}`, 'Sign out', signOut) }, 'Sign out'),
-        el('button.secondary', { type: 'button', onclick: () => ask('Delete your account? This permanently removes your scores, streaks, rank, stats and GEMs, here and on the leaderboard. It can’t be undone.', 'Delete everything', deleteAccount) }, 'Delete account')));
+        el('button.secondary', { type: 'button', onclick: () => ask('Delete your account? This permanently removes your scores, streaks, rank, stats and collection, here and on the leaderboard. It can’t be undone.', 'Delete everything', deleteAccount) }, 'Delete account')));
   }
 
   function paint() { say(''); if (signedIn()) paintSignedIn(); else paintSignedOut(); }

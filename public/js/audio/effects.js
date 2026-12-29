@@ -38,6 +38,10 @@ export const game = {
     tune('game', [784, 988, 1175, 1568, 1976], 0.075, { length: 0.5, type: 'sine', level: 0.26 });
     tune('game', [2349, 2637, 3136], 0.09, { at: 0.4, length: 0.5, type: 'sine', level: 0.07 });
   },
+  rankUp: () => {
+    tune('game', [392, 523, 659, 784], 0.11, { length: 0.3, level: 0.24 });
+    tune('game', [523, 659, 784, 1047], 0, { at: 0.5, length: 1.2, type: 'sine', level: 0.12 });
+  },
   duplicate: () => tune('game', [330, 330], 0.09, { length: 0.07, level: 0.14 }),
   wrong: () => note('game', 196, { length: 0.12, level: 0.16, slide: 0.82 }),
   tick: () => note('game', 880, { length: 0.05, type: 'square', level: 0.05 }),

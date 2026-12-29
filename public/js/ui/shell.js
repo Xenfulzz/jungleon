@@ -28,23 +28,25 @@ export function openDialog(title, body, { onclose } = {}) {
   return dialog;
 }
 
+/** How good an answer is, as one to five little blocks. */
+export const pips = (level) => el('span.pips', { 'aria-hidden': 'true' }, [0, 1, 2, 3, 4].map((i) => el(`i${i <= level ? '.on' : ''}`)));
+
+/** What answers are worth, worst to best. */
 export const rarityTable = () => el('ul.rarity', {},
-  RULES.levels.map((level, i) => el('li', {}, el(`span.dot.r${i}`), el('span', {}, level.name), el('b', {}, level.points))),
-  el('li.is-gem', {}, icon('gem'), el('span', {}, 'GEM'), el('b', {}, RULES.gemPoints)));
+  [...RULES.levels, { name: RULES.gemName, points: RULES.gemPoints }].map((level, i) => el(`li.${i === 4 ? 'gem' : 'r' + i}`, {}, pips(i), el('span', {}, level.name), el('b.num', {}, level.points))));
 
 export const howToSteps = () => [
   el('ol.steps', {},
-    el('li', {}, el('b', {}, 'Read the category. '), `There are ${RULES.rounds} in a set, and you get ${RULES.roundMs / 1000} seconds for each.`),
-    el('li', {}, el('b', {}, 'Type as many answers as you can. '), 'Press Enter after each one. Small typos are forgiven, and wrong answers cost nothing.'),
-    el('li', {}, el('b', {}, 'See what you missed. '), 'Look through the answers for as long as you like, then start the next category when you’re ready.')),
-  el('div.stack', {},
-    el('p', {}, 'The less familiar an answer is, the more it scores. Each category also hides one GEM: a hand-picked answer that is clever or surprising, but gettable.'),
-    rarityTable()),
+    el('li', {}, el('b', {}, 'Read the category. '), `${RULES.rounds} in a set, ${RULES.roundMs / 1000} seconds each.`),
+    el('li', {}, el('b', {}, 'Type as many answers as you can. '), 'Wrong ones cost nothing.'),
+    el('li', {}, el('b', {}, 'Avoid the obvious. '), 'Answers other people won’t think of score more.')),
+  rarityTable(),
+  el('p', {}, `Every category hides one ${RULES.gemName}.`),
 ];
 
 export function openHowToPlay(onstart) {
   const dialog = openDialog('How to play', el('div.stack', {}, howToSteps(),
-    onstart ? el('p.quiet', {}, 'You get one go at the Daily Challenge. Once a round starts, its 25 seconds keep running even if you leave the page.') : null,
+    onstart ? el('p.quiet', {}, 'You get one go a day, and the clock keeps running if you leave.') : null,
     el('button.primary', { type: 'button', autofocus: true, 'data-sound': onstart ? 'start' : 'click', onclick: () => { dialog.close(); onstart?.(); } }, onstart ? 'Start round 1' : 'Got it')));
 }
 
@@ -64,6 +66,22 @@ export function trail(done, current = -1, total = RULES.rounds) {
 }
 
 export const stat = (label, value, note) => el('div', {}, el('dt', {}, label), el('dd', {}, value, note ? el('small', {}, note) : null));
+
+/** Gold pixels falling down the whole screen, for the best moments. Skipped in calm mode. */
+export function goldRain(count = 46) {
+  if (isCalm() || !document.body.animate) return;
+  const layer = el('div.burst', { 'aria-hidden': 'true', style: { left: '0', top: '0' } });
+  // An open window sits above the page, so the rain has to fall inside it.
+  (document.querySelector('dialog[open]') ?? document.body).append(layer);
+  const runs = Array.from({ length: count }, (_, i) => {
+    const bit = el('i', { style: { background: ['#ffd257', '#fff0b8', '#e59f2f'][i % 3] } });
+    layer.append(bit);
+    const x = Math.random() * innerWidth;
+    return bit.animate([{ transform: `translate(${x}px, -20px)` }, { transform: `translate(${x + Math.random() * 80 - 40}px, ${innerHeight + 20}px) rotate(180deg)` }],
+      { duration: 1100 + Math.random() * 900, delay: Math.random() * 500, easing: 'cubic-bezier(.4,.1,.8,.8)', fill: 'both' }).finished;
+  });
+  Promise.allSettled(runs).then(() => layer.remove());
+}
 
 /** A small burst of pixel leaves and sparks. Decoration only, and skipped in calm mode. */
 export function burst(node, { count = 14, colors = ['#8fe3d6', '#f6f0d8', '#8dbd93'], reach = 90 } = {}) {

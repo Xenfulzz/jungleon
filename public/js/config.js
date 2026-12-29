@@ -1,7 +1,6 @@
 // The one place to change the game's name, rules and launch date.
 export const GAME = {
   name: 'JUNGLEON', // Letters A-Z only: the logo is drawn from pixels (see ui/logo.js)
-  tagline: 'The daily category challenge',
   // Challenge #1. Changing this renumbers every challenge.
   launchDate: '2026-12-26',
 };
@@ -12,11 +11,12 @@ export const RULES = {
   introMs: 3_200, // the "round 3 of 7" card shown before each category
   levels: [
     { name: 'Common', points: 100 },
-    { name: 'Uncommon', points: 150 },
-    { name: 'Rare', points: 200 },
-    { name: 'Very rare', points: 300 },
+    { name: 'Good', points: 150 },
+    { name: 'Great', points: 200 },
+    { name: 'Amazing', points: 300 },
   ],
-  gemPoints: 500, // one hand-picked answer per category
+  gemPoints: 500, // the top answer: one hand-picked for each category (called "gem" in the code)
+  gemName: 'Jungle Jackpot',
   mix: { E: 2, M: 3, H: 2 }, // easy, medium, difficult prompts per day
   noRepeatDays: 24, // a prompt can't return within this many days
   heldBackDays: 7, // coming daily categories are kept out of Unlimited and Practice for this long
@@ -40,13 +40,13 @@ export const OWNER = {
   site: 'https://xenfulz.dev/', // where the "Check out more" button goes
 };
 
-// Ranks and the skill rating (0 to 1000) that earns them. See core/rating.js.
+// Ranks and the skill rating (0 to 1000) that earns them. See core/rating.js. The badges are in ui/ranks.js.
 export const RANKS = [
-  { name: 'Explorer', from: 0 },
-  { name: 'Scout', from: 220 },
-  { name: 'Tracker', from: 340 },
-  { name: 'Ranger', from: 460 },
-  { name: 'Pathfinder', from: 580 },
-  { name: 'Master of the Wild', from: 700 },
-  { name: 'Jungle Legend', from: 800 },
+  { name: 'Sleepy Sloth', from: 0, line: 'Barely awake. It’s a start.' },
+  { name: 'Cheeky Monkey', from: 220, line: 'Swinging in with the obvious ones.' },
+  { name: 'Poison Frog', from: 340, line: 'Small, bright and starting to sting.' },
+  { name: 'Loudmouth Parrot', from: 460, line: 'Has an answer for everything.' },
+  { name: 'Night Owl', from: 580, line: 'Knows things nobody asked about.' },
+  { name: 'Apex Croc', from: 700, line: 'Snaps up answers others never see.' },
+  { name: 'Jungle King', from: 800, line: 'The whole jungle goes quiet.' },
 ];

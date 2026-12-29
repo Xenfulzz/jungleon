@@ -61,7 +61,7 @@ export function openSettings(applyCalm) {
   const channels = el('div.channels', {},
     toggle('Ambient jungle sounds', null, settings.ambientOn, (on) => { set('ambientOn', on); paint(); }), ambient,
     slider('ui', 'Interface volume', 'Buttons and menus', () => ui.click()),
-    slider('game', 'Gameplay volume', 'Answers, GEMs and the timer', () => game.accepted(1)));
+    slider('game', 'Gameplay volume', 'Answers and the timer', () => game.accepted(1)));
   const paint = () => {
     const s = store.get().settings;
     ambient.classList.toggle('off', !s.ambientOn);

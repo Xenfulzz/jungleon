@@ -3,7 +3,7 @@
 // Each finished set of seven rounds is marked from 0 to 1000:
 //   50%  points per round
 //   20%  how rare the answers were
-//   15%  GEMs found
+//   15%  top answers found (Jungle Jackpot)
 //   15%  consistency: a similar score in every category, not one great round and six blanks
 // A player's rating is the average of their last ten sets, so more games alone can't raise it.
 // Until five sets are finished it is held down a little, because one lucky set proves less.
